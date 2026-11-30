@@ -222,6 +222,16 @@ jobs:
               flush=True
           )
 
+          print(
+              "Manual scorecard protection: ENABLED",
+              flush=True
+          )
+
+          print(
+              "Skins calculation: Supabase",
+              flush=True
+          )
+
           players = read_rows(
               "sgl_players",
               {
@@ -263,33 +273,48 @@ jobs:
                   "Missing players or weeks"
               )
 
-          existing_cards = read_rows(
-              "sgl_skins_player_scores",
-              {
-                  "select": (
-                      "week_number,username,"
-                      "tournament_id,scorecard_id,"
-                      "gross_total,hole_scores"
-                  ),
-                  "session_id": f"eq.{session_id}"
-              },
-              "week_number.asc,username.asc"
-          )
+          def get_manual_players(number):
+              rows = read_rows(
+                  "sgl_scores",
+                  {
+                      "select": (
+                          "username,"
+                          "manual_total_only"
+                      ),
+                      "session_id": f"eq.{session_id}",
+                      "week_number": f"eq.{number}",
+                      "manual_entry": "eq.true"
+                  },
+                  "username.asc"
+              )
 
-          existing_skins = read_rows(
-              "sgl_skins",
-              {
-                  "select": "week_number,hole_number",
-                  "session_id": f"eq.{session_id}"
-              },
-              "week_number.asc,hole_number.asc"
-          )
+              return {
+                  row["username"]:
+                      row["manual_total_only"]
+                  for row in rows
+              }
+
+          def get_existing_cards(number):
+              return read_rows(
+                  "sgl_skins_player_scores",
+                  {
+                      "select": (
+                          "username,"
+                          "tournament_id,"
+                          "scorecard_id,"
+                          "gross_total,"
+                          "hole_scores,"
+                          "manual_entry"
+                      ),
+                      "session_id": f"eq.{session_id}",
+                      "week_number": f"eq.{number}"
+                  },
+                  "username.asc"
+              )
 
           print(
-              f"Loaded {len(roster)} players, "
-              f"{len(weeks)} weeks, "
-              f"{len(existing_cards)} existing scorecards "
-              f"and {len(existing_skins)} skins results",
+              f"Loaded {len(roster)} players "
+              f"and {len(weeks)} weeks",
               flush=True
           )
 
@@ -365,12 +390,15 @@ jobs:
 
               raise ValueError("GROSS row missing")
 
-          def get_tournament_players(tid):
+          def get_tournament_players(
+              tid, manual_players
+          ):
               soup = fetch(
                   f"/sgt-api/leaderboard/{tid}"
               )
 
               found = {}
+              manual_matches = set()
 
               finished_rows = soup.select(
                   "tr.finished-card"
@@ -395,6 +423,17 @@ jobs:
                           f"{raw_name}",
                           flush=True
                       )
+                      continue
+
+                  if username in manual_players:
+                      manual_matches.add(username)
+
+                      print(
+                          f"PROTECTED: {username} "
+                          "has a manual entry",
+                          flush=True
+                      )
+
                       continue
 
                   link = row.select_one(
@@ -425,59 +464,17 @@ jobs:
 
                   found[username] = match.group(1)
 
-              if finished_rows and not found:
+              if (
+                  finished_rows
+                  and not found
+                  and not manual_matches
+              ):
                   raise RuntimeError(
                       f"Tournament {tid}: "
                       "No finished players matched roster"
                   )
 
               return found
-
-          def calculate_skins(number, scorecards):
-              results = []
-              carry = 0
-
-              for hole in range(18):
-                  best = min(
-                      card["hole_scores"][hole]
-                      for card in scorecards
-                  )
-
-                  winners = [
-                      card["username"]
-                      for card in scorecards
-                      if card["hole_scores"][hole] == best
-                  ]
-
-                  if len(winners) == 1:
-                      results.append({
-                          "session_id": session_id,
-                          "week_number": number,
-                          "hole_number": hole + 1,
-                          "winner_username": winners[0],
-                          "winning_score": best,
-                          "skins_awarded": carry + 1,
-                          "carryover": 0,
-                          "is_tied": False
-                      })
-
-                      carry = 0
-
-                  else:
-                      carry += 1
-
-                      results.append({
-                          "session_id": session_id,
-                          "week_number": number,
-                          "hole_number": hole + 1,
-                          "winner_username": None,
-                          "winning_score": best,
-                          "skins_awarded": 0,
-                          "carryover": carry,
-                          "is_tied": True
-                      })
-
-              return results
 
           def verify_week_open(number, tids):
               active = db(
@@ -520,6 +517,8 @@ jobs:
           failures = 0
           total_cards = 0
           total_skins = 0
+          total_manual_cards = 0
+          total_protected = 0
           weeks_updated = 0
 
           for week in weeks:
@@ -562,10 +561,61 @@ jobs:
               )
 
               try:
+                  manual_players = (
+                      get_manual_players(number)
+                  )
+
+                  previous_cards = (
+                      get_existing_cards(number)
+                  )
+
+                  protected_cards = {
+                      card["username"]
+                      for card in previous_cards
+                      if card["manual_entry"]
+                  }
+
+                  protected_players = (
+                      set(manual_players)
+                      | protected_cards
+                  )
+
+                  total_protected += len(
+                      protected_players
+                  )
+
+                  total_only_count = sum(
+                      1
+                      for total_only
+                      in manual_players.values()
+                      if total_only
+                  )
+
+                  print(
+                      f"Manual entries: "
+                      f"{len(manual_players)}",
+                      flush=True
+                  )
+
+                  print(
+                      f"Manual full scorecards: "
+                      f"{len(protected_cards)}",
+                      flush=True
+                  )
+
+                  print(
+                      f"Total-only entries excluded "
+                      f"from skins: {total_only_count}",
+                      flush=True
+                  )
+
                   discovered = {}
 
                   for tid in tids:
-                      found = get_tournament_players(tid)
+                      found = get_tournament_players(
+                          tid,
+                          protected_players
+                      )
 
                       for username, pid in found.items():
                           if username in discovered:
@@ -578,14 +628,27 @@ jobs:
                               tid, pid
                           )
 
-                  previous_cards = [
-                      card for card in existing_cards
-                      if card["week_number"] == number
-                  ]
+                  latest_manual = (
+                      get_manual_players(number)
+                  )
+
+                  protected_players.update(
+                      latest_manual
+                  )
+
+                  discovered = {
+                      username: details
+                      for username, details
+                      in discovered.items()
+                      if username not in protected_players
+                  }
 
                   missing_players = {
                       card["username"]
                       for card in previous_cards
+                      if not card["manual_entry"]
+                      and card["username"]
+                          not in protected_players
                   } - set(discovered)
 
                   if missing_players:
@@ -597,9 +660,12 @@ jobs:
                           )
                       )
 
-                  if not discovered:
+                  if (
+                      not discovered
+                      and not previous_cards
+                  ):
                       print(
-                          "No finished players",
+                          "No eligible scorecards",
                           flush=True
                       )
                       continue
@@ -628,23 +694,37 @@ jobs:
                           flush=True
                       )
 
-                  results = calculate_skins(
-                      number, scorecards
-                  )
-
-                  if len(results) != 18:
-                      raise RuntimeError(
-                          "Expected 18 skins results"
-                      )
-
                   if not verify_week_open(number, tids):
                       raise RuntimeError(
                           "Session or week changed "
                           "during import"
                       )
 
-                  # Save scorecards and skins together
-                  # using one database transaction.
+                  latest_manual = (
+                      get_manual_players(number)
+                  )
+
+                  filtered_cards = []
+
+                  for card in scorecards:
+                      username = card["username"]
+
+                      if username in latest_manual:
+                          print(
+                              f"PROTECTED: {username} "
+                              "manual entry preserved",
+                              flush=True
+                          )
+                          continue
+
+                      filtered_cards.append(card)
+
+                  # Supabase saves automatic scorecards
+                  # and calculates skins from all stored
+                  # automatic and manual scorecards.
+                  #
+                  # p_results is retained for compatibility
+                  # but is no longer used by the RPC.
 
                   saved = db(
                       "rpc/sgl_save_weekly_skins",
@@ -652,8 +732,8 @@ jobs:
                       data={
                           "p_session_id": session_id,
                           "p_week_number": number,
-                          "p_scorecards": scorecards,
-                          "p_results": results
+                          "p_scorecards": filtered_cards,
+                          "p_results": []
                       }
                   )
 
@@ -666,8 +746,24 @@ jobs:
                       saved.get("scorecards_saved", -1)
                   )
 
+                  cards_skipped = int(
+                      saved.get("scorecards_skipped", -1)
+                  )
+
+                  manual_cards = int(
+                      saved.get("manual_scorecards", -1)
+                  )
+
                   skins_saved = int(
                       saved.get("skins_saved", -1)
+                  )
+
+                  awarded = int(
+                      saved.get("skins_awarded", -1)
+                  )
+
+                  remaining = int(
+                      saved.get("final_carryover", -1)
                   )
 
                   if (
@@ -675,29 +771,50 @@ jobs:
                       != session_id
                       or int(saved.get("week_number", -1))
                       != number
-                      or cards_saved != len(scorecards)
-                      or skins_saved != 18
+                      or cards_saved < 0
+                      or cards_skipped < 0
+                      or manual_cards < 0
+                      or cards_saved + cards_skipped
+                          != len(filtered_cards)
+                      or skins_saved not in (0, 18)
+                      or awarded < 0
+                      or remaining < 0
                   ):
                       raise RuntimeError(
                           "Atomic save confirmation mismatch"
                       )
 
+                  if cards_saved + manual_cards > 0:
+                      if skins_saved != 18:
+                          raise RuntimeError(
+                              "Expected 18 skins results"
+                          )
+
+                  if skins_saved == 18:
+                      if awarded + remaining != 18:
+                          raise RuntimeError(
+                              "Skins carryover total mismatch"
+                          )
+
                   total_cards += cards_saved
                   total_skins += skins_saved
-                  weeks_updated += 1
+                  total_manual_cards += manual_cards
 
-                  awarded = sum(
-                      row["skins_awarded"]
-                      for row in results
-                  )
-
-                  remaining = results[-1]["carryover"]
+                  if skins_saved:
+                      weeks_updated += 1
 
                   print(
                       f"Week {number}: "
-                      f"{cards_saved} scorecards and "
+                      f"{cards_saved} automatic scorecards, "
+                      f"{manual_cards} manual scorecards, "
                       f"{skins_saved} skins results "
                       "saved atomically",
+                      flush=True
+                  )
+
+                  print(
+                      f"Protected during database save: "
+                      f"{cards_skipped}",
                       flush=True
                   )
 
@@ -724,7 +841,9 @@ jobs:
           print(
               f"SKINS IMPORT COMPLETE: "
               f"{weeks_updated} weeks updated, "
-              f"{total_cards} scorecard upserts, "
+              f"{total_cards} automatic scorecard upserts, "
+              f"{total_manual_cards} manual scorecards included, "
+              f"{total_protected} protected manual entries, "
               f"{total_skins} skins upserts, "
               f"{failures} failures",
               flush=True
