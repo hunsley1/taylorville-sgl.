@@ -29,7 +29,79 @@
     Number.isFinite(value);
 
   let db = null;
-  let currentWeek = null;
+let currentWeek = null;
+
+let weeklyHandicaps = new Map();
+let handicapRequestVersion = 0;
+let handicapDataKey = "";
+
+function handicapUsername(name) {
+  return String(name ?? "")
+    .trim()
+    .toLowerCase();
+}
+
+function currentHandicapKey() {
+  return `${db?.session_id}:${currentWeek}`;
+}
+
+function getWeeklyHandicap(username) {
+  if (handicapDataKey !== currentHandicapKey()) {
+    return null;
+  }
+
+  return weeklyHandicaps.get(
+    handicapUsername(username)
+  ) ?? null;
+}
+
+async function loadWeeklyHandicaps() {
+  if (!db || db.session_id == null) return;
+
+  const sessionId = db.session_id;
+  const weekNumber = Number(currentWeek);
+  const key = currentHandicapKey();
+  const version = ++handicapRequestVersion;
+
+  if (handicapDataKey !== key) {
+    weeklyHandicaps = new Map();
+    handicapDataKey = key;
+  }
+
+  try {
+    const rows = await window.sglFetch(
+      "sgl_handicaps",
+      {
+        sessionId,
+        select: "week_number,username,handicap"
+      }
+    );
+
+    if (
+      version !== handicapRequestVersion ||
+      currentHandicapKey() !== key
+    ) return;
+
+    weeklyHandicaps = new Map(
+      rows
+        .filter(row =>
+          Number(row.week_number) === weekNumber
+        )
+        .map(row => [
+          handicapUsername(row.username),
+          row.handicap
+        ])
+    );
+
+    renderStandings();
+
+  } catch (error) {
+    console.error(
+      "App handicap loading error:",
+      error
+    );
+  }
+}
 
   let currentMode = "gross";
   let seasonMode = "gross";
