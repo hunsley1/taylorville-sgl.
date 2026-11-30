@@ -1465,6 +1465,7 @@ ${
     }
 
     renderAll();
+loadWeeklyHandicaps();
 
     if (
       changed ||
