@@ -272,6 +272,23 @@ jobs:
                   "Missing players or weeks"
               )
 
+          def get_manual_players(number):
+              rows = read_rows(
+                  "sgl_scores",
+                  {
+                      "select": "username",
+                      "session_id": f"eq.{session_id}",
+                      "week_number": f"eq.{number}",
+                      "manual_entry": "eq.true"
+                  },
+                  "username.asc"
+              )
+
+              return {
+                  row["username"]
+                  for row in rows
+              }
+
           def match_player(name):
               key = normalize(name)
 
@@ -296,7 +313,9 @@ jobs:
 
               return None
 
-          def parse_leaderboard(html, tid, kind):
+          def parse_leaderboard(
+              html, tid, kind, manual_players
+          ):
               soup = BeautifulSoup(
                   html, "html.parser"
               )
@@ -319,6 +338,7 @@ jobs:
               scores = {}
               handicaps = {}
               unmatched = set()
+              manual_matches = set()
 
               for row in finished_rows:
                   raw_name = row.get(
@@ -329,6 +349,17 @@ jobs:
 
                   if not player:
                       unmatched.add(raw_name)
+                      continue
+
+                  if player in manual_players:
+                      manual_matches.add(player)
+
+                      print(
+                          f"PROTECTED {tid} {kind}: "
+                          f"{player} has a manual score",
+                          flush=True
+                      )
+
                       continue
 
                   total_cell = row.select_one(
@@ -398,7 +429,11 @@ jobs:
                       flush=True
                   )
 
-              if finished_rows and not scores:
+              if (
+                  finished_rows
+                  and not scores
+                  and not manual_matches
+              ):
                   raise RuntimeError(
                       f"{tid} {kind}: finished players "
                       "found but none matched the roster"
@@ -406,7 +441,9 @@ jobs:
 
               return scores, handicaps
 
-          def get_leaderboard(tid, kind):
+          def get_leaderboard(
+              tid, kind, manual_players
+          ):
               suffix = (
                   "/net" if kind == "net" else ""
               )
@@ -417,7 +454,7 @@ jobs:
               )
 
               return parse_leaderboard(
-                  html, tid, kind
+                  html, tid, kind, manual_players
               )
 
           def verify_week_open(number, tournaments):
@@ -459,6 +496,7 @@ jobs:
               return current_ids == tournaments
 
           total_saved = 0
+          total_protected = 0
           failures = 0
 
           for week in weeks:
@@ -505,17 +543,46 @@ jobs:
                   flush=True
               )
 
+              try:
+                  manual_players = get_manual_players(
+                      number
+                  )
+
+              except Exception as error:
+                  failures += 1
+
+                  print(
+                      f"Week {number}: Unable to check "
+                      f"manual protection: {error}",
+                      flush=True
+                  )
+
+                  continue
+
+              total_protected += len(manual_players)
+
+              print(
+                  f"Week {number}: "
+                  f"{len(manual_players)} "
+                  "protected manual scores",
+                  flush=True
+              )
+
               records = {}
               week_failed = False
 
               for tid in tournaments:
                   try:
                       gross, _ = get_leaderboard(
-                          tid, "gross"
+                          tid,
+                          "gross",
+                          manual_players
                       )
 
                       net, handicaps = get_leaderboard(
-                          tid, "net"
+                          tid,
+                          "net",
+                          manual_players
                       )
 
                       gross_names = set(gross)
@@ -596,7 +663,7 @@ jobs:
               if not records:
                   print(
                       f"Week {number}: "
-                      "No completed matched scores",
+                      "No automatic scores to import",
                       flush=True
                   )
                   continue
@@ -609,6 +676,8 @@ jobs:
                       with_handicap.append(record)
                   else:
                       without_handicap.append(record)
+
+              week_saved = 0
 
               try:
                   for batch in (
@@ -626,27 +695,102 @@ jobs:
                               "during import"
                           )
 
+                      latest_manual = get_manual_players(
+                          number
+                      )
+
+                      filtered_batch = []
+
+                      for record in batch:
+                          player = record["username"]
+
+                          if player in latest_manual:
+                              print(
+                                  f"PROTECTED: {player} "
+                                  "manual score preserved",
+                                  flush=True
+                              )
+
+                              continue
+
+                          filtered_batch.append(record)
+
+                      if not filtered_batch:
+                          continue
+
                       saved = db(
                           "sgl_scores?on_conflict="
                           "session_id,"
                           "week_number,"
                           "username",
                           method="POST",
-                          data=batch
+                          data=filtered_batch
                       )
 
-                      if len(saved) != len(batch):
+                      if not isinstance(saved, list):
                           raise RuntimeError(
-                              "Supabase did not "
-                              "confirm every record"
+                              "Unexpected Supabase response"
                           )
 
+                      expected_names = {
+                          row["username"]
+                          for row in filtered_batch
+                      }
+
+                      saved_names = {
+                          row["username"]
+                          for row in saved
+                      }
+
+                      if (
+                          len(saved) != len(saved_names)
+                          or not saved_names.issubset(
+                              expected_names
+                          )
+                      ):
+                          raise RuntimeError(
+                              "Unexpected saved records"
+                          )
+
+                      missing = (
+                          expected_names - saved_names
+                      )
+
+                      if missing:
+                          current_manual = (
+                              get_manual_players(number)
+                          )
+
+                          protected = (
+                              missing & current_manual
+                          )
+
+                          unexpected = (
+                              missing - current_manual
+                          )
+
+                          for player in sorted(protected):
+                              print(
+                                  f"PROTECTED: {player} "
+                                  "database prevented "
+                                  "automatic overwrite",
+                                  flush=True
+                              )
+
+                          if unexpected:
+                              raise RuntimeError(
+                                  "Supabase did not "
+                                  "confirm these records: "
+                                  f"{sorted(unexpected)}"
+                              )
+
                       total_saved += len(saved)
+                      week_saved += len(saved)
 
                   print(
                       f"Week {number}: "
-                      f"Saved {len(records)} "
-                      "completed scores",
+                      f"Saved {week_saved} "
+                      "automatic completed scores",
                       flush=True
                   )
 
@@ -672,6 +816,7 @@ jobs:
           print(
               f"IMPORT COMPLETE: "
               f"{total_saved} score upserts, "
+              f"{total_protected} protected manual scores, "
               f"{failures} failures",
               flush=True
           )
