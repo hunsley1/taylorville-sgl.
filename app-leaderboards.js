@@ -664,19 +664,51 @@ async function loadWeeklyHandicaps() {
           scoreSort(a, b, currentField)
         );
 
-    const currentRows =
-      rankedRows(
-        current,
-        currentField,
-        (s, rank) => `
+    const completedRows =
+  rankedRows(
+    current,
+    currentField,
+    (s, rank) => `
 <tr>
 <td class="tag">${rank}</td>
 <td>${esc(s.username)}</td>
-<td>${handicap(s.handicap)}</td>
+<td class="tag">${handicap(
+  s.handicap ?? getWeeklyHandicap(s.username)
+)}</td>
 <td><strong>${s[currentField]}</strong></td>
 </tr>`
-      );
+  );
 
+const finalized =
+  db.session?.status === "completed" ||
+  db.weeks.some(w =>
+    Number(w.week_number) === Number(currentWeek) &&
+    w.finalized
+  );
+
+const completedNames = new Set(
+  current.map(s => handicapUsername(s.username))
+);
+
+const pendingRows = finalized ? "" : db.players
+  .filter(p =>
+    !completedNames.has(handicapUsername(p.username))
+  )
+  .sort((a, b) =>
+    String(a.username).localeCompare(String(b.username))
+  )
+  .map(p => `
+<tr>
+<td>—</td>
+<td>${esc(p.username)}</td>
+<td class="tag">${handicap(
+  getWeeklyHandicap(p.username)
+)}</td>
+<td>—</td>
+</tr>`)
+  .join("");
+
+const currentRows = completedRows + pendingRows;
     const seasonField =
       seasonMode + "_strokes";
 
