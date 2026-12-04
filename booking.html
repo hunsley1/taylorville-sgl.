@@ -83,6 +83,7 @@ main{padding:15px}
 <option value="league">League match</option>
 <option value="livestream">Livestream league match</option>
 <option value="practice">Practice</option>
+<option value="livestream_practice">Livestream practice</option>
 <option value="warmup">Warm-up and match</option>
 </select>
 </div>
@@ -161,6 +162,7 @@ const $=id=>document.getElementById(id);
 const TYPE_LABELS={
  league:'League match',
  livestream:'Livestream league match',
+  livestream_practice:'Livestream practice',
  practice:'Practice',
  warmup:'Warm-up and match'
 };
@@ -349,8 +351,11 @@ $('date').min=chicagoDate();
 $('start').value='18:00';
 
 function preview(){
- $('streamNote').hidden=
-  $('purpose').value!=='livestream';
+  $('streamNote').hidden=
+  !['livestream','livestream_practice'].includes($('purpose').value);
+
+ $('streamNote').querySelector('strong').textContent=
+  bookingTypeLabel($('purpose').value);
 
  try{
   const start=chicagoISO(
@@ -483,7 +488,7 @@ async function refresh(){
     const type=document.createElement('div');
     type.className='schedule-type';
 
-    if(booking.booking_type==='livestream'){
+    if(['livestream','livestream_practice'].includes(booking.booking_type)){
      const badge=document.createElement('span');
      badge.className='stream-badge';
      badge.textContent='LIVE STREAM';
@@ -674,8 +679,8 @@ $('form').onsubmit=async event=>{
   $('message').className='success';
 
   $('message').textContent=
-   type==='livestream'
-   ?'Livestream league match confirmed! Booking ID: '+result
+   ['livestream','livestream_practice'].includes(type)
+   ?bookingTypeLabel(type)+' confirmed! Booking ID: '+result
    :'Reservation confirmed! Booking ID: '+result;
 
   $('code').value='';
