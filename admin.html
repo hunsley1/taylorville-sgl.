@@ -1746,6 +1746,433 @@ checkLogin();
 </script>
 
 <script src="admin-manual.js?v=1"></script>
+<script>
+"use strict";
 
+(() => {
+  const engineURL = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+  let engine;
+  const aliases = new Map([
+    ["mikefnhoncho47", "mikefnhonch047"],
+    ["cole0", "coleo"],
+    ["hunsleyl", "hunsley1"]
+  ]);
+
+  function loadEngine() {
+    if (window.Tesseract?.createWorker) return Promise.resolve(window.Tesseract);
+    if (!engine) {
+      engine = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = engineURL;
+        script.integrity = "sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
+        script.crossOrigin = "anonymous";
+        const fail = () => {
+          clearTimeout(timer);
+          script.remove();
+          reject(new Error("The screenshot reader did not load. Check your connection and try again."));
+        };
+        const timer = setTimeout(fail, 20000);
+        script.onload = () => {
+          clearTimeout(timer);
+          if (window.Tesseract?.createWorker) resolve(window.Tesseract);
+          else fail();
+        };
+        script.onerror = fail;
+        document.head.append(script);
+      }).catch(error => {
+        engine = null;
+        throw error;
+      });
+    }
+    return engine;
+  }
+
+  function handicap(text) {
+    const value = String(text).trim().replace(/−/g, "-").replace(",", ".");
+    if (!/^[+-]?\d{1,3}(?:\.\d{1,8})?$/.test(value)) return null;
+    return Number(value);
+  }
+
+  function usernameKey(text) {
+    return String(text).trim().toLowerCase();
+  }
+
+  function decodeImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not open this photo. Select a PNG or JPEG screenshot."));
+      };
+      img.src = url;
+    });
+  }
+
+  async function screenshotCanvas(file) {
+    const img = await decodeImage(file);
+    const scale = Math.min(1, 2400 / img.naturalWidth, 3400 / img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const rgba = pixels.data;
+    const luminance = i => (rgba[i] * 3 + rgba[i + 1] * 6 + rgba[i + 2]) / 10;
+    let dark = 0, sampled = 0;
+    for (let i = 0; i < rgba.length; i += 404) {
+      if (luminance(i) < 118) dark++;
+      sampled++;
+    }
+    for (let i = 0; i < rgba.length; i += 4) {
+      const ink = dark > sampled / 2 ? luminance(i) >= 118 : luminance(i) < 118;
+      rgba[i] = rgba[i + 1] = rgba[i + 2] = ink && rgba[i + 3] > 50 ? 0 : 255;
+      rgba[i + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return canvas;
+  }
+
+  function crop(source, left, top, right, bottom, margin = 0) {
+    left = Math.max(0, Math.round(left));
+    top = Math.max(0, Math.round(top));
+    const width = Math.min(source.width, Math.round(right)) - left;
+    const height = Math.min(source.height, Math.round(bottom)) - top;
+    if (width < 1 || height < 1) throw new Error("The screenshot cuts off part of the table.");
+    const canvas = document.createElement("canvas");
+    canvas.width = width + margin * 2;
+    canvas.height = height + margin * 2;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, left, top, width, height, margin, margin, width, height);
+    return canvas;
+  }
+
+  function tsvWords(tsv) {
+    return String(tsv || "").split("\n").flatMap(line => {
+      const cells = line.split("\t");
+      if (cells[0] !== "5" || !cells[11]?.trim()) return [];
+      const [x, y, w, h, confidence] = cells.slice(6, 11).map(Number);
+      return [{ x, y, w, h, confidence, text: cells[11].trim() }];
+    });
+  }
+
+  function locateHeaders(words) {
+    const labeled = name => words.filter(word => word.text.toUpperCase() === name);
+    const options = [];
+    for (const hcp of labeled("HCP")) {
+      const aligned = other => Math.abs(other.y - hcp.y) < hcp.h;
+      const player = labeled("PLAYER").filter(p => p.x + p.w < hcp.x && aligned(p)).at(-1);
+      const round = labeled("ROUND").find(r => r.x > hcp.x + hcp.w && aligned(r));
+      if (player && round) options.push({ player, hcp, round });
+    }
+    if (options.length !== 1) {
+      throw new Error("I couldn’t find one PLAYER / HCP / ROUND header. Include those headers and the full player list in the screenshot.");
+    }
+    return options[0];
+  }
+
+  async function readScreenshot(worker, file, progress) {
+    const canvas = await screenshotCanvas(file);
+    const scan = async image => tsvWords((await worker.recognize(image, {}, { text: false, tsv: true })).data.tsv);
+    await worker.setParameters({ tessedit_pageseg_mode: "11", tessedit_char_whitelist: "" });
+    const { player, hcp, round } = locateHeaders(await scan(canvas));
+    // SGT starts the PLAYER column with an avatar. Cut it off before reading usernames.
+    const top = Math.round(player.y + player.h * 1.3);
+    const namesCanvas = crop(canvas, player.x + player.w * 0.86, top, hcp.x - hcp.w * 0.38, canvas.height);
+    const names = (await scan(namesCanvas))
+      .filter(word => word.w >= player.w * 0.4 && word.h >= player.h * 0.62)
+      .sort((a, b) => a.y - b.y || b.w - a.w);
+    if (!names.length) throw new Error("No usernames could be read from the PLAYER column.");
+    const rows = [];
+    await worker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789+-.," });
+    for (const [i, name] of names.entries()) {
+      progress(i + 1, names.length);
+      const pad = Math.max(4, Math.round(hcp.h / 3));
+      const number = crop(canvas, hcp.x - hcp.w * 0.55, top + name.y - pad,
+        (hcp.x + hcp.w + round.x) / 2, top + name.y + name.h + pad, pad + 3);
+      const result = (await worker.recognize(number)).data;
+      rows.push({ name: name.text, value: handicap(result.text), confidence: result.confidence });
+    }
+    return rows;
+  }
+
+  async function useReader(callback) {
+    const tesseract = await loadEngine();
+    let worker, expired = false, timer;
+    try {
+      await Promise.race([
+        (async () => {
+          worker = await tesseract.createWorker("eng", 1, {
+            workerPath: new URL("worker.min.js", engineURL).href,
+            errorHandler: error => console.error("Handicap screenshot reader:", error)
+          });
+          if (expired) {
+            await worker.terminate();
+            return;
+          }
+          return callback(worker);
+        })(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("Reading the screenshots took too long. Try again with the player lists cropped closer.")), 180000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timer);
+      expired = true;
+      if (worker) await worker.terminate();
+    }
+  }
+
+  window.renderHandicapImport = function(el) {
+    if (session()?.status !== "active") {
+      el.innerHTML = "<h2>Import Weekly Handicaps</h2><p>Select the active league session to import handicaps.</p>";
+      return;
+    }
+
+    const sessionId = String(selectedSession);
+    const weeks = scoped("weeks").filter(w =>
+      w.finalized === false && w.tournament_1_id && w.tournament_2_id &&
+      String(w.tournament_1_id) !== String(w.tournament_2_id)
+    ).sort((a, b) => Number(a.week_number) - Number(b.week_number));
+    const roster = scoped("players").map(p => String(p.username)).sort((a, b) => a.localeCompare(b));
+    if (!weeks.length || !roster.length) {
+      el.innerHTML = "<h2>Import Weekly Handicaps</h2><p>Add the roster and both SGT tournament IDs to an unfinalized week first.</p>";
+      return;
+    }
+
+    el.innerHTML = `
+      <h2>Import Weekly Handicaps</h2>
+      <p>On your phone, take one screenshot of each SGT tournament’s player list. Include the PLAYER, HCP and ROUND headers and every golfer. Club combo handicaps aren’t used.</p>
+      <label for="hcpWeek">Week to publish</label>
+      <select id="hcpWeek">${weeks.map(w =>
+        `<option value="${esc(w.week_number)}">Week ${esc(w.week_number)} · ${esc(w.course_name || "Course not set")}</option>`
+      ).join("")}</select>
+      <div id="hcpFiles">
+        <label for="hcpFile1">Club 1 · <span id="hcpId1"></span></label>
+        <input id="hcpFile1" type="file" accept="image/*">
+        <label for="hcpFile2">Club 2 · <span id="hcpId2"></span></label>
+        <input id="hcpFile2" type="file" accept="image/*">
+      </div>
+      <p class="muted">Screenshots stay on this device. Only the reviewed handicap numbers are saved.</p>
+      <button type="button" id="hcpRead">Read Both Screenshots</button>
+      <p id="hcpStatus" role="status" aria-live="polite"></p>
+      <div id="hcpReview" hidden>
+        <h3>Review Every Handicap</h3>
+        <p class="muted">Compare the numbers to the screenshots. Enter any missing values, including 0 for scratch. A blank is not zero.</p>
+        <div id="hcpPreview" style="display:grid;gap:10px"></div>
+        <ul id="hcpWarnings" class="muted" hidden></ul>
+        <div id="hcpRoster"></div>
+        <label style="display:flex;gap:10px;align-items:center">
+          <input id="hcpConfirmed" type="checkbox" style="width:22px;min-height:22px;flex:none">
+          <span id="hcpConfirmLabel"></span>
+        </label>
+        <button type="button" id="hcpSave" disabled>Publish Handicaps</button>
+        <p id="hcpSaveStatus" role="status" aria-live="polite"></p>
+      </div>`;
+
+    const get = id => el.querySelector("#" + id);
+    const weekSelect = get("hcpWeek");
+    const fileInputs = [get("hcpFile1"), get("hcpFile2")];
+    const readButton = get("hcpRead");
+    const review = get("hcpReview");
+    const confirmInput = get("hcpConfirmed");
+    const saveButton = get("hcpSave");
+    const status = get("hcpStatus");
+    const saveStatus = get("hcpSaveStatus");
+    const activeWeek = () => weeks.find(w => String(w.week_number) === weekSelect.value);
+    let entries = [];
+
+    function updateSave() {
+      saveButton.disabled = !confirmInput.checked || !entries.length ||
+        entries.some(input => handicap(input.value) === null);
+    }
+
+    function updateFiles() {
+      const w = activeWeek();
+      get("hcpId1").textContent = "SGT tournament " + w.tournament_1_id;
+      get("hcpId2").textContent = "SGT tournament " + w.tournament_2_id;
+      get("hcpConfirmLabel").textContent = "I checked each handicap against the SGT screenshots for Week " + w.week_number + ".";
+      get("hcpPreview").replaceChildren();
+      entries = [];
+      review.hidden = true;
+      confirmInput.checked = false;
+      saveButton.disabled = true;
+      status.textContent = "";
+      readButton.disabled = fileInputs.some(input => !input.files.length);
+    }
+
+    function showReview(reads, warnings) {
+      const rosterKeys = new Set(roster.map(usernameKey));
+      const byPlayer = new Map();
+      for (const row of reads) {
+        const rawKey = usernameKey(row.name);
+        const key = rosterKeys.has(rawKey) ? rawKey : (aliases.get(rawKey) ?? rawKey);
+        if (!rosterKeys.has(key)) {
+          warnings.push(`Club ${row.club} read “${row.name}”${row.value === null ? "" : " at " + row.value}. Check for a misspelled or extra player.`);
+        } else {
+          if (!byPlayer.has(key)) byPlayer.set(key, []);
+          byPlayer.get(key).push(row);
+        }
+      }
+      let matched = 0;
+      get("hcpRoster").innerHTML = roster.map((name, i) => {
+        const matches = byPlayer.get(usernameKey(name)) || [];
+        const row = matches.length === 1 ? matches[0] : null;
+        const valid = row && row.value !== null && row.confidence >= 65;
+        if (valid) matched++;
+        if (matches.length > 1) warnings.push(name + " appears more than once. Check both screenshots and enter the correct number.");
+        else if (row && !valid) warnings.push(name + " was found but its handicap wasn’t clear.");
+        const note = valid
+          ? "Club " + row.club + (usernameKey(row.name) === usernameKey(name) ? "" : " · read as " + row.name)
+          : "Enter from screenshot";
+        return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;margin:8px 0">
+          <label for="hcpPlayer${i}" style="margin:0;overflow-wrap:anywhere">${esc(name)} <span class="muted" style="display:block">${esc(note)}</span></label>
+          <input id="hcpPlayer${i}" type="text" inputmode="text" autocomplete="off" maxlength="14" placeholder="—" value="${valid ? esc(row.value) : ""}">
+        </div>`;
+      }).join("");
+      entries = roster.map((_, i) => get("hcpPlayer" + i));
+      entries.forEach(input => input.oninput = () => {
+        confirmInput.checked = false;
+        updateSave();
+      });
+      get("hcpWarnings").innerHTML = warnings.map(w => "<li>" + esc(w) + "</li>").join("");
+      get("hcpWarnings").hidden = warnings.length === 0;
+      review.hidden = false;
+      status.textContent = `Matched ${matched} of ${roster.length} golfers. Review the list before publishing.`;
+    }
+
+    async function showPreviews(files) {
+      const thumbs = await Promise.all(files.map(async (file, i) => {
+        const img = await decodeImage(file);
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 700 / img.naturalWidth);
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const details = document.createElement("details");
+        const title = document.createElement("summary");
+        title.textContent = "Club " + (i + 1) + " screenshot";
+        img.alt = title.textContent;
+        img.style.cssText = "display:block;width:100%;height:auto";
+        img.src = canvas.toDataURL("image/jpeg", 0.9);
+        details.append(title, img);
+        return details;
+      }).map(p => p.catch(() => null)));
+      get("hcpPreview").replaceChildren(...thumbs.filter(Boolean));
+    }
+
+    async function withInputsLocked(callback) {
+      setBusy(true);
+      [weekSelect, ...fileInputs, confirmInput, ...entries].forEach(input => input.disabled = true);
+      try {
+        await callback();
+      } finally {
+        setBusy(false);
+        [weekSelect, ...fileInputs, confirmInput, ...entries].forEach(input => input.disabled = false);
+        updateSave();
+      }
+    }
+
+    readButton.onclick = async () => {
+      if (busy) return;
+      const files = fileInputs.map(input => input.files[0]);
+      if (!files.every(Boolean)) return;
+      const reads = [], warnings = [];
+      entries = [];
+      review.hidden = true;
+      confirmInput.checked = false;
+      saveButton.disabled = true;
+      status.textContent = "Starting the screenshot reader…";
+      saveStatus.textContent = "";
+      await withInputsLocked(async () => {
+        try {
+          if (files.some(file => file.size > 15 * 1024 * 1024)) {
+            status.textContent = "Choose screenshots smaller than 15 MB each.";
+            return;
+          }
+          const hashes = await Promise.all(files.map(async file =>
+            new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())).join(",")
+          ));
+          if (hashes[0] === hashes[1]) {
+            status.textContent = "The same screenshot was selected twice. Choose one from each tournament.";
+            return;
+          }
+          await showPreviews(files);
+          await useReader(async worker => {
+            for (const [i, file] of files.entries()) {
+              const club = i + 1;
+              status.textContent = "Finding columns in Club " + club + "…";
+              try {
+                const rows = await readScreenshot(worker, file, (row, count) => {
+                  status.textContent = `Reading Club ${club}, row ${row} of ${count}…`;
+                });
+                reads.push(...rows.map(row => ({ ...row, club })));
+              } catch (error) {
+                warnings.push("Club " + club + " · " + error.message);
+              }
+            }
+          });
+        } catch (error) {
+          warnings.push(error.message);
+        }
+        if (review.isConnected) showReview(reads, warnings);
+      });
+    };
+
+    saveButton.onclick = async () => {
+      if (busy || !confirmInput.checked || review.hidden) return;
+      const w = activeWeek();
+      const rows = roster.map((username, i) => ({ username, handicap: handicap(entries[i].value) }));
+      if (rows.some(row => row.handicap === null)) return;
+      saveStatus.textContent = "Publishing Week " + w.week_number + " handicaps…";
+      await withInputsLocked(async () => {
+        try {
+          const count = await rpc("sgl_admin_import_handicaps", {
+            p_session_id: sessionId,
+            p_week_number: w.week_number,
+            p_tournament_1_id: String(w.tournament_1_id),
+            p_tournament_2_id: String(w.tournament_2_id),
+            p_rows: rows
+          });
+          if (Number(count) !== rows.length) throw new Error("Unexpected save confirmation. Check the standings before retrying.");
+          confirmInput.checked = false;
+          saveStatus.textContent = `Published Week ${w.week_number} handicaps for ${count} golfers. Refresh the league site or app to see them.`;
+        } catch (error) {
+          saveStatus.textContent = "Handicaps were not confirmed saved. " + error.message;
+        }
+      });
+    };
+
+    weekSelect.onchange = () => {
+      fileInputs.forEach(input => { input.value = ""; });
+      updateFiles();
+    };
+    fileInputs.forEach(input => { input.onchange = updateFiles; });
+    confirmInput.onchange = updateSave;
+    updateFiles();
+  };
+
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.textContent = "Import Weekly Handicaps";
+  menuButton.onclick = () => openPage("handicaps");
+  $("menu").append(menuButton);
+
+  const previousRenderPage = renderPage;
+  renderPage = function() {
+    previousRenderPage();
+    if (currentPage === "handicaps") {
+      window.renderHandicapImport($("editorContent"));
+    }
+  };
+})();
+</script>
 </body>
 </html>
