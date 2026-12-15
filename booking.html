@@ -3,157 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092316">
+<link rel="manifest" href="/taylorville-sgl./manifest.webmanifest">
+<link rel="apple-touch-icon" href="/taylorville-sgl./icons/tgsl-192.png">
 <title>Tee Times | Taylorville SGL</title>
 <style>
-body{margin:0;background:#101114;color:#f4f0e7;font:16px system-ui}
-main{max-width:850px;margin:auto;padding:25px}
-h1,b,a{color:#e0bb69}
-.card{background:#1d1e21;border:1px solid #55492c;border-radius:14px;padding:20px;margin:18px 0}
-label{display:block;margin:12px 0 5px}
-input,select,button{box-sizing:border-box;padding:12px;background:#292a2e;color:white;border:1px solid #75633e;border-radius:8px;font:inherit}
-input,select{width:100%}
-button{cursor:pointer;background:#d4ad57;color:#171717;font-weight:700}
-button:disabled{opacity:.5}
-li{padding:12px;border-bottom:1px solid #444;overflow-wrap:anywhere}
-.muted{color:#b9b4a9;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#message,#adminMessage{min-height:24px}
-.cancel{margin:10px 0;background:#a43c3c;color:white;border-color:#cb7777}
-.booking-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.booking-row span{flex:1}
-details summary{cursor:pointer;color:#e0bb69;font-weight:700}
-#adminPassword{max-width:450px}
-.day-group{margin:18px 0;border:1px solid #50482f;border-radius:12px;overflow:hidden;background:#17191b}
-.day-header{padding:13px 15px;background:#303024;color:#e0bb69;font-size:17px;font-weight:800}
-.day-header.today{background:#55451f;color:#ffe09a}
-.day-bookings{list-style:none;padding:0;margin:0}
-.day-bookings li{padding:13px 15px;border-bottom:1px solid #393b3c}
-.day-bookings li:last-child{border-bottom:0}
-.day-empty{color:#9fbaa2;font-style:italic}
-.schedule-time{color:#e0bb69;font-weight:750}
-.schedule-name{font-weight:650;margin-top:4px}
-.schedule-type{color:#b9b4a9;font-size:13px;margin-top:3px}
-.schedule-summary{color:#b9b4a9;font-size:13px;margin-top:6px}
-.stream-badge{display:inline-block;background:#641c1c;border:1px solid #ef6565;color:#fff;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:800;letter-spacing:.04em}
-.stream-note{background:#282119;border:1px solid #9f884d;border-radius:10px;padding:12px 14px;margin:14px 0;color:#f1d28a;font-size:14px;line-height:1.5}
-.success{color:#a9e6a9}
-.error{color:#ffaaaa}
-#schedule{list-style:none;padding:0;margin:0}
-#adminSchedule{list-style:none;padding:0}
-@media(max-width:550px){
-.grid{grid-template-columns:1fr}
-main{padding:15px}
-.card{padding:15px}
-}
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f6ed;background:#07180f;color-scheme:dark;--gold:#f0c65f;--border:#b9a05c;--muted:#c5cfbe}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#082b18,#06190e 600px);min-height:100vh}
+a{color:#f1c763}button,input,select{font:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f8d87d;outline-offset:2px}
+header{background:linear-gradient(180deg,#04160c,#092b18);border-bottom:1px solid #c6a65c66;text-align:center;padding:25px 12px}
+.crest{font-size:28px;color:#f4c95f;letter-spacing:.2em;line-height:1}
+.brand{font-family:Georgia,serif;font-size:clamp(27px,5.2vw,45px);font-weight:800;letter-spacing:.04em;text-shadow:0 2px 8px #0009;margin:6px 0}
+.brand span{color:#f0c65f}.subtitle{letter-spacing:.18em;font-size:11px;color:#f4e9c9;font-weight:700}
+main{max-width:1100px;margin:auto;padding:16px 14px 36px}
+.back{font-size:13px;font-weight:650;text-decoration:none;display:inline-block;margin:0 0 14px}
+.panel{background:linear-gradient(135deg,rgba(7,48,25,.96),rgba(2,25,14,.96));border:1.5px solid var(--border);border-radius:17px;padding:18px;box-shadow:0 10px 32px #0005,inset 0 1px #e7cb7255}
+h1,h2,h3{font-family:Georgia,serif;margin:0;font-weight:700}h1{font-size:clamp(25px,4vw,36px);font-style:italic}h2{font-size:23px}h3{font-size:18px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}.small{font-size:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#f8d87d,#d6a83f);color:#17170b;border:0;padding:11px 15px;border-radius:10px;font-weight:850;box-shadow:inset 0 1px #fff8;text-decoration:none}
+.secondary{background:#123723;color:#f1d28a;border:1px solid #9f884d;box-shadow:none}
+.toprow,.monthrow,.actions,.detailhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toprow .muted{margin:7px 0 0}.monthrow{margin:18px 0 12px}.monthrow h2{color:#f3d68d}.actions{gap:5px}
+.controls button{padding:8px 10px;font-size:13px}.controls .arrow{font-size:22px;line-height:17px;min-width:36px}
+.tabs{display:flex;background:#041c10;border:1px solid #7c8159;border-radius:10px;padding:3px;margin:14px 0 0;gap:3px}
+.tabs button{background:transparent;border:0;color:#e6e9dd;padding:9px 12px;border-radius:7px;font-weight:700;flex:1}
+.tabs button.active{background:linear-gradient(135deg,#f4d477,#d7a945);color:#17200d}
+.legend{display:flex;flex-wrap:wrap;gap:8px 13px;color:#d0d6c9;font-size:11px;align-items:center;margin:12px 0}
+.dot{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:4px;vertical-align:baseline}
+.legend .league,.bar.league{background:#59b983}.legend .practice,.bar.practice{background:#78b6d9}.legend .live,.bar.live{background:#dc6570}.legend .warmup,.bar.warmup{background:#bf9adb}.legend .blocked,.bar.blocked{background:#909c93}
+.calendar{border:1px solid #9f884d;border-radius:10px;overflow:hidden;background:#071e12}
+.weekdays,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.weekdays{background:#315b3e;text-align:center;font-size:11px;font-weight:750;padding:9px 0;letter-spacing:.04em}
+.week{--dayheight:30px;--courseheight:22px;--contentheight:74px;--lanes:1;grid-template-rows:var(--dayheight) repeat(var(--lanes),var(--courseheight)) minmax(var(--contentheight),auto);border-bottom:1px solid #a4bd9a30}
+.week:last-child{border:0}
+.day{border:0;border-right:1px solid #a4bd9a26;background:transparent;color:#f8f6ed;grid-row:1;text-align:left;padding:3px 6px;font-size:13px;min-width:0}
+.day span{display:inline-grid;place-items:center;min-width:22px;height:22px}
+.day.out{color:#b6c3b0;opacity:.55}
+.day.today span{border:1px solid #f0c65f;border-radius:50%;color:#f0c65f;font-weight:800}
+.day.selected,.events.selected{background:#304d25}
+.day.selected span{border-radius:50%;background:#f0c65f;color:#17200d;font-weight:800}
+.course{grid-row:2;background:linear-gradient(135deg,#f8d87d,#d6a83f);color:#17170b;text-align:center;font-weight:750;font-size:11px;border-radius:3px;margin:2px 1px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.events{grid-row:3;border-right:1px solid #a4bd9a26;min-width:0;padding:3px 2px 6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.events.out{opacity:.6}
+.day:last-child,.events:last-child{border-right:0}
+.event{border:0;display:block;width:100%;text-align:left;font-size:11px;font-weight:700;padding:4px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.event.league,.tag.league{background:#266341;color:#e1f5d9}.event.practice,.tag.practice{background:#214960;color:#d3eaff}.event.live,.tag.live{background:#7b2932;color:#ffdddd}.event.warmup,.tag.warmup{background:#604775;color:#f4deff}.event.blocked,.tag.blocked{background:#4e5751;color:#e4e8e5}
+.more{font-size:10px;color:#c5cfbe;text-align:left;background:transparent;border:0;padding:1px 2px}
+.status{margin:10px 0;font-size:12px;min-height:18px;color:#c5cfbe}.error{color:#ffb39e}.success{color:#b5e5ac}
+.detail{margin-top:16px;border:1px solid var(--border);border-radius:13px;padding:15px;background:linear-gradient(135deg,#103a22,#041c10)}
+.detailhead h2{color:#f2ca64;font-size:21px}.detailhead .muted{margin:4px 0}
+.course-label{font-size:12px;color:#f3d68d;margin:6px 0 11px}
+.item{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #afc29b33;flex-wrap:wrap}
+.bar{width:4px;height:40px;border-radius:3px;flex:none}.item-info{flex:1;min-width:110px;overflow-wrap:anywhere}.item-info strong{font-size:15px}
+.time{color:#e8d8af;font-size:12px;margin-top:3px}.tag{font-size:10px;font-weight:750;border-radius:4px;display:inline-block;padding:3px 6px;margin-top:5px}
+.item-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}.item-actions button{font-size:11px;padding:7px 9px;border-radius:7px}
+.livestream-action{background:#4c2228;color:#ffd4d8;border:1px solid #b35a62}.cancel-action{background:#123723;color:#f1d28a;border:1px solid #7d8b58}
+.available{border-top:1px solid #afc29b33;padding:12px 0 0;margin:0;color:#c5cfbe;font-size:12px;line-height:1.6}
+.available strong{color:#f1d28a}.available-times{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.free-time{background:#24472d;color:#d5edc8;border:1px solid #426447;border-radius:6px;padding:4px 7px;font-size:11px}
+.full{width:100%;margin-top:13px}.list-day{padding:12px;background:#0c2a18;border-bottom:1px solid #afc29b33}.list-day:last-child{border:0}.list-day h3{color:#f2ca64}.list-day .item{margin-top:8px}
+.empty{padding:12px 0;color:#b7c5b6;font-size:13px}.notice{font-size:12px;line-height:1.5;margin:10px 0 0;background:#173721;border:1px solid #70895e;border-radius:8px;color:#d4e6c9;padding:10px 12px}.notice.gold{background:#302b17;border-color:#9f884d;color:#f1d28a}
+.hidden,[hidden]{display:none!important}
+dialog{background:linear-gradient(135deg,#103a22,#071d10);color:#f8f6ed;border:1.5px solid #b9a05c;border-radius:16px;padding:20px;width:min(500px,calc(100% - 24px));max-height:90dvh;overflow-y:auto;box-shadow:0 15px 60px #000b}
+dialog::backdrop{background:#000a}
+.dialog-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.close{color:#f1d28a;font-size:24px;background:none;border:0;padding:0 5px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 5px;color:#e2e7da}
+input,select{background:#092a19;border:1px solid #b7ae7d;border-radius:9px;color:#fff;font-size:16px;padding:11px;width:100%;min-width:0}
+select option:disabled{color:#888}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-status{font-size:13px;margin:12px 0 0;line-height:1.5}
+footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
+@media(min-width:790px){.week{--dayheight:34px;--courseheight:24px;--contentheight:100px}.event{font-size:13px;padding:5px 6px}.course{font-size:13px;line-height:20px}.day{font-size:15px;padding:5px 8px}.events{padding:4px 4px 6px}.tabs{max-width:360px}}
+@media(max-width:550px){main{padding:12px 7px 25px}.panel{padding:13px 7px}.toprow{padding:0 4px}.toprow .btn{padding:9px 11px;font-size:12px}.monthrow{padding:0 3px}.monthrow h2{font-size:20px}.week{--dayheight:27px;--courseheight:21px;--contentheight:70px}.event{font-size:10px;padding:4px 2px}.course{font-size:10px}.day{padding:2px 4px}.legend{gap:7px 10px}.detail{padding:12px}.item-actions{gap:4px}.item-actions button{font-size:10px;padding:7px}.fields{gap:8px}}
 </style>
 </head>
 <body>
+<header><div class="crest">❧ ⚑ ❧</div><div class="brand">TAYLORVILLE <span>SGL</span></div><div class="subtitle">SIMULATOR GOLF LEAGUE</div></header>
 <main>
-<p><a href="index.html">← Taylorville SGL standings</a></p>
-<h1>Simulator Tee Times</h1>
-<p>One simulator · Open 24/7 · 15-minute to 6-hour reservations · Central Time</p>
-
-<section class="card">
-<h2>Book the simulator</h2>
-<p class="muted">Reservations start every 15 minutes and may cross midnight.</p>
-
-<form id="form">
-<label for="player">Player name</label>
-<input id="player" maxlength="80" required autocomplete="name">
-
-<div class="grid">
-<div>
-<label for="date">Date</label>
-<input id="date" type="date" required>
-</div>
-<div>
-<label for="start">Start time</label>
-<select id="start"></select>
-</div>
-</div>
-
-<div class="grid">
-<div>
-<label for="duration">Duration</label>
-<select id="duration"></select>
-</div>
-<div>
-<label for="purpose">Purpose</label>
-<select id="purpose">
-<option value="league">League match</option>
-<option value="livestream">Livestream league match</option>
-<option value="practice">Practice</option>
-<option value="livestream_practice">Livestream practice</option>
-<option value="warmup">Warm-up and match</option>
-</select>
-</div>
-</div>
-
-<div id="streamNote" class="stream-note" hidden>
-<strong>Livestream league match</strong>
-<p>
-This reservation will be marked for YouTube livestreaming.
-Booking is confirmed immediately without organizer approval.
-The broadcast depends on the streaming equipment being available.
-</p>
-</div>
-
-<label for="code">Private league booking code</label>
-<input id="code" type="password" required autocomplete="off">
-
-<p id="preview" class="muted"></p>
-<button id="book" type="submit">Reserve tee time</button>
-</form>
-<p id="message" role="status"></p>
+<a class="back" href="index.html">← Taylorville SGL standings</a>
+<section class="panel">
+<div class="toprow"><div><h1>Reserve your tee time</h1><p class="muted" id="rules">One simulator · Open 24/7 · Central Time</p></div><button id="newTop" type="button" class="btn">＋ New booking</button></div>
+<div class="tabs" aria-label="Schedule view"><button id="calendarView" class="active" aria-pressed="true">▦ Calendar</button><button id="listView" aria-pressed="false">☰ List</button></div>
+<div class="monthrow"><h2 id="monthLabel"></h2><div class="actions controls"><button id="prev" class="btn secondary arrow" aria-label="Previous month">‹</button><button id="today" class="btn secondary">Today</button><button id="next" class="btn secondary arrow" aria-label="Next month">›</button><button id="refresh" class="btn secondary" aria-label="Refresh calendar">↻</button></div></div>
+<div class="legend"><span><i class="dot league"></i>League</span><span><i class="dot practice"></i>Practice</span><span><i class="dot live"></i>Livestream</span><span><i class="dot warmup"></i>Warm-up</span><span><i class="dot blocked"></i>Blocked</span></div>
+<div id="calendar" class="calendar" aria-label="Monthly calendar"></div>
+<p id="status" class="status" role="status">Loading schedule…</p>
+<section id="detail" class="detail" aria-label="Selected day bookings"><div class="detailhead"><div><h2 id="dayTitle"></h2><p id="dayCount" class="muted"></p></div></div><p id="dayCourse" class="course-label" hidden></p><div id="dayBookings"></div><div id="availability" class="available"></div><button id="newDay" type="button" class="btn full">＋ New booking</button></section>
+<p id="courseNote" class="muted small" hidden></p>
+<p id="featureNote" class="muted small" hidden></p><div id="manageEvents" hidden style="margin-top:14px"><button id="manageTitles" class="btn secondary" type="button">Manage calendar titles</button><p class="muted small">Organizer access required to create, edit or remove titles.</p></div>
 </section>
-
-<section class="card">
-<h2>7-Day Tee Time Schedule</h2>
-<p class="muted">
-Automatically shows today and the next 6 days.
-All times are Central Time.
-</p>
-<p id="scheduleRange" class="muted"></p>
-<p><button id="refresh" type="button">Refresh calendar</button></p>
-<div id="schedule">Loading reservations…</div>
-</section>
-
-<section class="card">
-<details id="admin">
-<summary>Cancel a reservation</summary>
-<p class="muted">
-Golfers can cancel using the shared league booking code.
-The organizer can also use the separate admin password.
-Anyone with the league code can cancel any reservation.
-</p>
-
-<label for="cancelMethod">Cancellation method</label>
-<select id="cancelMethod">
-<option value="league">League booking code</option>
-<option value="admin">Organizer admin password</option>
-</select>
-
-<label for="adminPassword" id="cancelCredentialLabel">League booking code</label>
-<input id="adminPassword" type="password" autocomplete="off"
-placeholder="Enter the league booking code">
-
-<p class="muted">
-Reservations from the full 7-day schedule appear below.
-Tap Cancel next to the correct reservation.
-</p>
-
-<ul id="adminSchedule">
-<li>Open this section to view reservations.</li>
-</ul>
-
-<p id="adminMessage" role="status"></p>
-</details>
-</section>
+<footer>All times Central Time · Reservations may cross midnight.</footer>
 </main>
-
+<dialog id="bookingDialog" aria-labelledby="bookingTitle">
+<div class="dialog-title"><h2 id="bookingTitle">New tee time</h2><button class="close" type="button" aria-label="Close booking" data-close="bookingDialog">×</button></div>
+<form id="form">
+<label for="player">Player name</label><input id="player" maxlength="80" required autocomplete="name">
+<label for="date">Date</label><input id="date" type="date" required>
+<div class="fields"><div><label for="start">Start time</label><select id="start" required></select></div><div><label for="duration">Duration</label><select id="duration" required></select></div></div>
+<label for="purpose">Purpose</label><select id="purpose"><option value="league">League match</option><option value="livestream">Livestream league match</option><option value="practice">Practice</option><option value="livestream_practice">Livestream practice</option><option value="warmup">Warm-up and match</option></select>
+<div id="streamNote" class="notice gold" hidden><strong></strong><p>Marks this reservation for the existing YouTube livestream automation. Broadcast depends on equipment availability.</p><p id="upgradeHint" hidden>Already booked? Select your reservation on the calendar and choose Add livestream instead.</p></div>
+<label for="code">Private league booking code</label><input id="code" type="password" required autocomplete="off">
+<p id="preview" class="muted"></p>
+<p id="message" role="status" class="dialog-status"></p>
+<button id="book" type="submit" class="btn full">Reserve tee time</button>
+</form>
+</dialog>
+<dialog id="actionDialog" aria-labelledby="actionTitle">
+<div class="dialog-title"><h2 id="actionTitle"></h2><button class="close" type="button" data-close="actionDialog" aria-label="Close">×</button></div>
+<p id="actionInfo" class="muted"></p>
+<form id="actionForm">
+<div id="cancelOptions" hidden><label for="cancelMethod">Cancellation method</label><select id="cancelMethod"><option value="league">League booking code</option><option value="admin">Organizer admin password</option></select><p class="muted small">Anyone with the shared league booking code can cancel a reservation.</p></div>
+<label id="actionCredentialLabel" for="actionCredential">League booking code</label><input id="actionCredential" type="password" required autocomplete="off">
+<p id="actionMessage" role="status" class="dialog-status"></p><button id="actionSubmit" class="btn full" type="submit"></button>
+</form></dialog>
+<dialog id="titlesDialog" aria-labelledby="titleDialogHeading">
+<div class="dialog-title"><h2 id="titleDialogHeading">Calendar titles</h2><button class="close" type="button" aria-label="Close" data-close="titlesDialog">×</button></div>
+<p class="muted">Create a title that spans one or more days, without reserving the simulator. Only the organizer can make changes.</p>
+<div id="titleList"></div><form id="titleForm">
+<label for="eventTitle">Event title</label><input id="eventTitle" maxlength="80" placeholder="e.g. Deere Run" required>
+<div class="fields"><div><label for="eventStart">First day</label><input id="eventStart" type="date" required></div><div><label for="eventEnd">Last day (inclusive)</label><input id="eventEnd" type="date" required></div></div>
+<label for="eventPassword">Organizer admin password</label><input id="eventPassword" type="password" required autocomplete="off">
+<p id="titleMessage" class="dialog-status" role="status"></p><button id="saveTitle" class="btn full" type="submit">Create title</button><button id="resetTitle" class="btn secondary full" type="button" hidden>Start a new title</button><button id="deleteTitle" class="btn secondary full" type="button" hidden>Remove selected title</button>
+</form></dialog>
 <script>
 'use strict';
-
 const SUPABASE_URL='https://xgjziyopzeeneccfaszb.supabase.co';
 const SUPABASE_KEY='sb_publishable_7ttHIcbCVOCv1rJlWpq0AA_59y0Tw7O';
 const TZ='America/Chicago';
@@ -301,436 +274,481 @@ async function api(path,options={}){
  return data;
 }
 
-// START TIMES: EVERY 15 MINUTES, 24 HOURS A DAY
-for(let i=0;i<96;i++){
- const h=Math.floor(i/4);
- const m=(i%4)*15;
 
- const value=
-  String(h).padStart(2,'0')+':'+
-  String(m).padStart(2,'0');
-
- const option=document.createElement('option');
- option.value=value;
-
- option.textContent=new Date(
-  Date.UTC(2020,0,1,h,m)
- ).toLocaleTimeString('en-US',{
-  timeZone:'UTC',
-  hour:'numeric',
-  minute:'2-digit'
- });
-
- $('start').append(option);
+const MAX_DURATION=360;
+const STREAM_TYPES=['livestream','livestream_practice'];
+const DAY=86400000;
+const todayDate=()=>chicagoDate();
+const dateObject=s=>new Date(s+'T12:00:00Z');
+const monthName=s=>new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(dateObject(s));
+const monthFirst=s=>s.slice(0,7)+'-01';
+const toISO=d=>d.toISOString().slice(0,10);
+const monthShift=(s,n)=>{const d=dateObject(monthFirst(s));d.setUTCMonth(d.getUTCMonth()+n);return toISO(d)};
+const weekday=s=>dateObject(s).getUTCDay();
+const startOfWeek=s=>addDays(s,-weekday(s));
+const compareDate=(a,b)=>a.localeCompare(b);
+const create=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el};
+const bookClass=type=>STREAM_TYPES.includes(type)?'live':type==='practice'?'practice':type==='warmup'?'warmup':type==='blocked'?'blocked':'league';
+const labels={blocked:'Blocked time'};
+const typeLabel=t=>labels[t]||bookingTypeLabel(t);
+const dayBounds=d=>[Date.parse(chicagoISO(d,'00:00')),Date.parse(chicagoISO(addDays(d,1),'00:00'))];
+const within=(b,start,end)=>Date.parse(b.start_time)<end&&Date.parse(b.end_time)>start;
+const startsAfterNow=b=>Date.parse(b.start_time)>Date.now();
+let month=monthFirst(todayDate()),selected=todayDate(),view='calendar';
+let bookings=[],courses=[],customTitles=[],loadedRange=null,loaded=false,calendarError='',courseError='',titleError='',refreshSeq=0;
+let capabilities={interval:15,upgrade:false,titles:false},actionBooking=null,actionMode='',editingTitle=null;
+let formBookings=[],formLoaded=false,formSeq=0;
+let slotsCache=new Map();
+function rangeForMonth(){
+ const first=startOfWeek(month);
+ const next=monthShift(month,1);
+ const end=weekday(next)===0?next:addDays(next,7-weekday(next));
+ return {first,end};
 }
-
-// RESERVATION DURATIONS: 15 MINUTES TO 6 HOURS
-// IN 15-MINUTE INCREMENTS
-for(let minutes=15;minutes<=360;minutes+=15){
- const option=document.createElement('option');
- option.value=minutes;
-
- const hours=Math.floor(minutes/60);
- const remainder=minutes%60;
-
- if(hours===0){
-  option.textContent=minutes+' minutes';
- }else{
-  option.textContent=
-   hours+' hour'+(hours===1?'':'s')+
-   (remainder?' '+remainder+' minutes':'');
- }
-
- if(minutes===120)option.selected=true;
-
- $('duration').append(option);
+function isCovered(day){return loaded&&loadedRange&&day>=loadedRange.first&&day<loadedRange.end}
+function dayBookings(day){
+ const [a,b]=dayBounds(day);
+ return bookings.filter(x=>within(x,a,b));
 }
-
-$('date').value=chicagoDate();
-$('date').min=chicagoDate();
-$('start').value='18:00';
-
-function preview(){
-  $('streamNote').hidden=
-  !['livestream','livestream_practice'].includes($('purpose').value);
-
- $('streamNote').querySelector('strong').textContent=
-  bookingTypeLabel($('purpose').value);
-
- try{
-  const start=chicagoISO(
-   $('date').value,
-   $('start').value
-  );
-
-  const end=new Date(
-   Date.parse(start)+
-   Number($('duration').value)*60000
-  ).toISOString();
-
-  $('preview').textContent=
-   display(start)+' to '+display(end);
-
- }catch(e){
-  $('preview').textContent=e.message;
- }
+function setStatus(message,cls=''){ $('status').className='status'+(cls?' '+cls:'');$('status').textContent=message; }
+function normalizedName(s){return String(s||'').trim().toLowerCase()}
+function setCapabilities(value){
+ const interval=Number(value?.interval_minutes);
+ capabilities={interval:interval===5?5:15,upgrade:value?.livestream_upgrade===true,titles:value?.calendar_titles===true};
+ $('rules').textContent='One simulator · Open 24/7 · '+capabilities.interval+'-minute intervals · Up to 6 hours · Central Time';
+ $('featureNote').hidden=capabilities.interval===5&&capabilities.upgrade;
+ $('featureNote').textContent='Current booking rules remain in effect until the booking database update is installed.';
+ $('upgradeHint').hidden=!capabilities.upgrade;
+ $('manageEvents').hidden=!capabilities.titles;
 }
-
-['date','start','duration','purpose'].forEach(id=>
- $(id).addEventListener('change',preview)
-);
-
-preview();
-
-let visibleBookings=[];
-let scheduleLoaded=false;
-
-async function refresh(){
- const today=chicagoDate();
- const lastDay=addDays(today,6);
- const nextDay=addDays(today,7);
-
- $('scheduleRange').dataset.today=today;
- $('scheduleRange').textContent=
-  dateLabel(today)+' through '+dateLabel(lastDay);
-
- $('schedule').replaceChildren();
-
- const loading=document.createElement('p');
- loading.className='muted';
- loading.textContent='Loading 7-day schedule…';
- $('schedule').append(loading);
-
- try{
-  const start=chicagoISO(today,'00:00');
-  const end=chicagoISO(nextDay,'00:00');
-
-  const path=
-   'simulator_bookings?select=id,player_name,booking_type,start_time,end_time'
-   +'&start_time=lt.'+encodeURIComponent(end)
-   +'&end_time=gt.'+encodeURIComponent(start)
-   +'&order=start_time.asc';
-
-  visibleBookings=await api(path);
-  scheduleLoaded=true;
-
-  $('schedule').replaceChildren();
-
-  for(let dayIndex=0;dayIndex<7;dayIndex++){
-   const day=addDays(today,dayIndex);
-   const dayStart=Date.parse(
-    chicagoISO(day,'00:00')
-   );
-
-   const following=addDays(day,1);
-   const dayEnd=Date.parse(
-    chicagoISO(following,'00:00')
-   );
-
-   const bookings=visibleBookings.filter(b=>
-    Date.parse(b.start_time)<dayEnd&&
-    Date.parse(b.end_time)>dayStart
-   );
-
-   const group=document.createElement('div');
-   group.className='day-group';
-
-   const header=document.createElement('div');
-   header.className='day-header'+
-    (dayIndex===0?' today':'');
-
-   header.textContent=
-    dateLabel(day)+
-    (dayIndex===0?' · TODAY':'');
-
-   group.append(header);
-
-   const list=document.createElement('ul');
-   list.className='day-bookings';
-
-   if(!bookings.length){
-    const li=document.createElement('li');
-    li.className='day-empty';
-    li.textContent='No reservations · Available';
-    list.append(li);
-   }
-
-   for(const booking of bookings){
-    const li=document.createElement('li');
-
-    const times=document.createElement('div');
-    times.className='schedule-time';
-
-    const beginsBefore=
-     Date.parse(booking.start_time)<dayStart;
-
-    const endsAfter=
-     Date.parse(booking.end_time)>dayEnd;
-
-    if(beginsBefore&&endsAfter){
-     times.textContent='Reserved all day';
-    }else if(beginsBefore){
-     times.textContent=
-      '12:00 AM – '+timeOnly(booking.end_time);
-    }else if(endsAfter){
-     times.textContent=
-      timeOnly(booking.start_time)+' – 12:00 AM';
-    }else{
-     times.textContent=
-      timeOnly(booking.start_time)+' – '+
-      timeOnly(booking.end_time);
-    }
-
-    const name=document.createElement('div');
-    name.className='schedule-name';
-    name.textContent=booking.player_name;
-
-    const type=document.createElement('div');
-    type.className='schedule-type';
-
-    if(['livestream','livestream_practice'].includes(booking.booking_type)){
-     const badge=document.createElement('span');
-     badge.className='stream-badge';
-     badge.textContent='LIVE STREAM';
-     type.append(badge);
-    }else{
-     type.textContent=
-      bookingTypeLabel(booking.booking_type);
-    }
-
-    li.append(times,name,type);
-    list.append(li);
-   }
-
-   const summary=document.createElement('div');
-   summary.className='schedule-summary';
-   summary.style.padding='0 15px 12px';
-   summary.textContent=
-    bookings.length+
-    (bookings.length===1?' reservation':' reservations');
-
-   group.append(list,summary);
-   $('schedule').append(group);
-  }
-
-  renderAdmin();
-
- }catch(e){
-  visibleBookings=[];
-  scheduleLoaded=false;
-
-  $('schedule').replaceChildren();
-
-  const error=document.createElement('p');
-  error.className='muted';
-  error.textContent=
-   'Unable to load schedule: '+e.message;
-
-  $('schedule').append(error);
-  renderAdmin();
- }
+async function getCapabilities(){
+ try{return await api('rpc/simulator_calendar_capabilities')}catch{return {interval_minutes:15,livestream_upgrade:false,calendar_titles:false}}
 }
-
-function renderAdmin(){
- const list=$('adminSchedule');
- list.replaceChildren();
-
- if(!scheduleLoaded){
-  const li=document.createElement('li');
-  li.textContent='Schedule unavailable. Refresh and try again.';
-  list.append(li);
-  return;
+async function getBookings(first,end){
+ const start=chicagoISO(first,'00:00'),finish=chicagoISO(end,'00:00');
+ let rows=[];
+ for(let offset=0;;offset+=500){
+  const page=await api('simulator_bookings?select=id,player_name,booking_type,start_time,end_time'
+   +'&start_time=lt.'+encodeURIComponent(finish)+'&end_time=gt.'+encodeURIComponent(start)
+   +'&order=start_time.asc,id.asc&limit=500&offset='+offset);
+  if(!Array.isArray(page))throw Error('Invalid reservation response');
+  rows.push(...page);
+  if(page.length<500)break;
  }
-
- if(!visibleBookings.length){
-  const li=document.createElement('li');
-  li.textContent=
-   'No reservations in the current 7-day schedule.';
-  list.append(li);
-  return;
- }
-
- for(const booking of visibleBookings){
-  const li=document.createElement('li');
-  li.className='booking-row';
-
-  const info=document.createElement('span');
-
-  info.textContent=
-   display(booking.start_time)+' – '+
-   display(booking.end_time)+' | '+
-   booking.player_name+' | '+
-   bookingTypeLabel(booking.booking_type);
-
-  const btn=document.createElement('button');
-  btn.type='button';
-  btn.className='cancel';
-  btn.textContent='Cancel';
-
-  btn.onclick=()=>cancelBooking(booking,btn);
-
-  li.append(info,btn);
-  list.append(li);
- }
+ return rows;
 }
-
-async function cancelBooking(booking,button){
- const password=$('adminPassword').value;
- const method=$('cancelMethod').value;
-
- if(!password){
-  $('adminMessage').textContent=
-   'Enter the '+
-   (method==='admin'
-    ?'admin password'
-    :'league booking code')+
-   ' first.';
-  return;
+async function getCourses(){
+ const sessions=await api('sgl_sessions?select=id,status&status=in.(active,completed)&order=season_year.desc,session_number.desc,id.desc');
+ const session=sessions.find(x=>x.status==='active')||sessions[0];
+ if(!session)return [];
+ const weeks=await api('sgl_weeks?select=week_number,course_name,closes_at&session_id=eq.'+encodeURIComponent(session.id)+'&order=week_number.asc');
+ const output=[];
+ let previousEnd=null;
+ for(const week of weeks){
+  if(!week.closes_at||!Number.isFinite(Date.parse(week.closes_at))){previousEnd=null;continue}
+  const closeTime=Date.parse(week.closes_at);
+  // A closing timestamp at exactly midnight is the start of the following day.
+  const closeDate=chicagoDate(new Date(closeTime-1));
+  const estimated=addDays(closeDate,-6);
+  const from=previousEnd&&previousEnd<closeDate&&previousEnd>=addDays(closeDate,-14)?addDays(previousEnd,1):estimated;
+  if(week.course_name&&from<=closeDate)output.push({id:'course-'+week.week_number,title:week.course_name,start_date:from,end_date:closeDate,automatic:true});
+  previousEnd=closeDate;
  }
-
- if(!confirm(
-  'Cancel '+booking.player_name+
-  '\'s reservation from '+
-  display(booking.start_time)+' to '+
-  display(booking.end_time)+'?'
- ))return;
-
- button.disabled=true;
- $('adminMessage').textContent=
-  'Canceling reservation…';
-
- try{
-  const path=method==='admin'
-   ?'rpc/cancel_simulator_booking'
-   :'rpc/cancel_simulator_booking_with_code';
-
-  const params=method==='admin'
-   ?{
-     p_booking_id:booking.id,
-     p_admin_password:password
-    }
-   :{
-     p_booking_id:booking.id,
-     p_cancel_code:password
-    };
-
-  const result=await api(path,{
-   method:'POST',
-   body:JSON.stringify(params)
+ return output;
+}
+async function getTitles(range){
+ const result=await api('simulator_calendar_events?select=id,title,start_date,end_date'
+  +'&start_date=lt.'+encodeURIComponent(range.end)+'&end_date=gte.'+encodeURIComponent(range.first)
+  +'&order=start_date.asc,id.asc&limit=500');
+ if(!Array.isArray(result))throw Error('Invalid calendar titles');
+ return result;
+}
+function titlesForDay(day){
+ const custom=customTitles.filter(t=>t.start_date<=day&&t.end_date>=day);
+ return custom.length?custom:courses.filter(t=>t.start_date<=day&&t.end_date>=day);
+}
+function visibleSegments(days){
+ const pieces=[];
+ let currentByKey=new Map();
+ days.forEach((d,i)=>{
+  const active=titlesForDay(d);
+  const next=new Map();
+  active.forEach(t=>{
+   const key=String(t.id);
+   const existing=currentByKey.get(key);
+   const part=existing||{...t,first:i,last:i};
+   part.last=i;
+   if(!existing)pieces.push(part);
+   next.set(key,part);
   });
-
-  if(result!==true){
-   throw Error(
-    'Cancellation was not confirmed.'
-   );
-  }
-
-  $('adminMessage').textContent=
-   'Reservation canceled. The time slot is now available.';
-
-  $('adminPassword').value='';
-  await refresh();
-
- }catch(e){
-  $('adminMessage').textContent=
-   'Not canceled: '+e.message;
- }finally{
-  button.disabled=false;
+  currentByKey=next;
+ });
+ const lanes=[];
+ for(const piece of pieces.sort((a,b)=>a.first-b.first||a.last-b.last)){
+  let lane=lanes.findIndex(end=>end<piece.first);
+  if(lane===-1)lane=lanes.length;
+  lanes[lane]=piece.last;piece.lane=lane;
+ }
+ return {pieces,lanes:Math.max(1,lanes.length)};
+}
+function selectDay(day,scroll=false){
+ selected=day;
+ if(day.slice(0,7)!==month.slice(0,7)){
+  month=monthFirst(day);
+  refresh().then(()=>{if(scroll)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})});
+ }else{
+  render();
+  if(scroll)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
 }
-
-$('form').onsubmit=async event=>{
- event.preventDefault();
-
- $('book').disabled=true;
- $('message').className='';
- $('message').textContent=
-  'Checking and reserving…';
-
- try{
-  const start=chicagoISO(
-   $('date').value,
-   $('start').value
-  );
-
-  if(Date.parse(start)<Date.now()){
-   throw Error(
-    'Please select a future tee time.'
-   );
+function renderCalendar(){
+ const range=rangeForMonth(),calendar=$('calendar');calendar.replaceChildren();
+ const weekdays=create('div','weekdays');
+ for(const label of ['SUN','MON','TUE','WED','THU','FRI','SAT'])weekdays.append(create('div','',label));
+ calendar.append(weekdays);
+ for(let weekStart=range.first;weekStart<range.end;weekStart=addDays(weekStart,7)){
+  const days=Array.from({length:7},(_,i)=>addDays(weekStart,i));
+  const {pieces,lanes}=visibleSegments(days);
+  const week=create('div','week');week.style.setProperty('--lanes',String(lanes));
+  days.forEach((d,i)=>{
+   const button=create('button','day'+(d===selected?' selected':'')+(d===todayDate()?' today':'')+(monthFirst(d)!==month?' out':''));
+   button.type='button';button.style.gridColumn=String(i+1);button.append(create('span','',String(Number(d.slice(8)))));
+   button.setAttribute('aria-label',dateLabel(d));button.setAttribute('aria-pressed',String(d===selected));
+   button.onclick=()=>selectDay(d);
+   week.append(button);
+  });
+  for(const t of pieces){
+   const banner=create('div','course',t.title);
+   banner.style.gridColumn=(t.first+1)+' / '+(t.last+2);
+   banner.style.gridRow=String(t.lane+2);banner.title=t.title;
+   week.append(banner);
   }
-
-  const type=$('purpose').value;
-
-  const result=await api(
-   'rpc/book_simulator',
-   {
-    method:'POST',
-    body:JSON.stringify({
-     p_player_name:$('player').value.trim(),
-     p_booking_type:type,
-     p_start_time:start,
-     p_duration_minutes:
-      Number($('duration').value),
-     p_booking_code:$('code').value
-    })
+  days.forEach((d,i)=>{
+   const cell=create('div','events'+(d===selected?' selected':'')+(monthFirst(d)!==month?' out':''));
+   cell.style.gridColumn=String(i+1);cell.style.gridRow=String(lanes+2);
+   cell.onclick=()=>selectDay(d);
+   const es=isCovered(d)?dayBookings(d):[];
+   es.slice(0,4).forEach(b=>{
+    const button=create('button','event '+bookClass(b.booking_type),(STREAM_TYPES.includes(b.booking_type)?'● ':'')+b.player_name);
+    button.type='button';button.title=b.player_name+' · '+typeLabel(b.booking_type)+' · '+display(b.start_time);
+    button.onclick=e=>{e.stopPropagation();selectDay(d,true)};
+    cell.append(button);
+   });
+   if(es.length>4){
+    const more=create('button','more','+'+(es.length-4)+' more');more.type='button';
+    more.onclick=e=>{e.stopPropagation();selectDay(d,true)};cell.append(more);
    }
-  );
-
-  $('message').className='success';
-
-  $('message').textContent=
-   ['livestream','livestream_practice'].includes(type)
-   ?bookingTypeLabel(type)+' confirmed! Booking ID: '+result
-   :'Reservation confirmed! Booking ID: '+result;
-
-  $('code').value='';
-
-  await refresh();
-
+   week.append(cell);
+  });
+  calendar.append(week);
+ }
+}
+function dayTimeLabel(booking,day){
+ const [a,b]=dayBounds(day);
+ const st=Date.parse(booking.start_time),en=Date.parse(booking.end_time);
+ if(st<=a&&en>=b)return 'Reserved all day';
+ return (st<a?timeOnly(new Date(a).toISOString()):timeOnly(booking.start_time))+' – '+(en>b?'12:00 AM':timeOnly(booking.end_time));
+}
+function reservation(b,day){
+ const item=create('div','item'),bar=create('div','bar '+bookClass(b.booking_type));
+ const info=create('div','item-info');
+ info.append(create('strong','',b.player_name),create('div','time',dayTimeLabel(b,day)));
+ info.append(create('span','tag '+bookClass(b.booking_type),(STREAM_TYPES.includes(b.booking_type)?'● ':'')+typeLabel(b.booking_type)));
+ const actions=create('div','item-actions');
+ if(capabilities.upgrade&&startsAfterNow(b)&&['league','practice','warmup'].includes(b.booking_type)){
+  const stream=create('button','livestream-action','＋ Livestream');stream.type='button';
+  stream.onclick=()=>openAction(b,'stream');actions.append(stream);
+ }
+ if(Date.parse(b.end_time)>Date.now()){
+  const cancel=create('button','cancel-action','Cancel');cancel.type='button';
+  cancel.onclick=()=>openAction(b,'cancel');actions.append(cancel);
+ }
+ item.append(bar,info,actions);
+ return item;
+}
+function renderList(){
+ const calendar=$('calendar');calendar.replaceChildren();
+ if(!loaded){
+  calendar.append(create('div','empty',calendarError?'Schedule unavailable. Refresh to try again.':'Loading reservations…'));return
+ }
+ let count=0;
+ for(let day=month;day<monthShift(month,1);day=addDays(day,1)){
+  const es=dayBookings(day),titles=titlesForDay(day);
+  if(!es.length&&!titles.length)continue;
+  count++;
+  const section=create('section','list-day');
+  const head=create('h3','',dateLabel(day));
+  section.append(head);
+  if(titles.length)section.append(create('p','course-label',titles.map(t=>t.title).join(' · ')));
+  for(const b of es)section.append(reservation(b,day));
+  if(!es.length)section.append(create('p','muted','No reservations'));
+  calendar.append(section);
+ }
+ if(count===0)calendar.append(create('div','empty','No reservations or calendar titles this month.'));
+}
+function renderAvailability(day,es){
+ const area=$('availability');area.replaceChildren();
+ if(day<todayDate()){area.append(create('span','muted','Past date'));return}
+ if(!isCovered(day)){area.append(create('span','muted','Availability not loaded. Refresh to check reservations.'));return}
+ const [a,b]=dayBounds(day),now=Date.now(),step=capabilities.interval*60000;
+ let cursor=Math.max(a,Math.ceil(now/step)*step);
+ const gaps=[];
+ es.forEach(x=>{
+  const start=Math.max(a,Date.parse(x.start_time)),end=Math.min(b,Date.parse(x.end_time));
+  if(start-cursor>=step)gaps.push([cursor,start]);
+  cursor=Math.max(cursor,end);
+ });
+ if(b-cursor>=step)gaps.push([cursor,b]);
+ if(!gaps.length){area.append(create('strong','','No remaining available times'));return}
+ area.append(create('strong','','Available time ranges'));
+ const container=create('div','available-times');
+ gaps.forEach(([from,to])=>{
+  const button=create('button','free-time',timeOnly(new Date(from).toISOString())+' – '+(to===b?'12:00 AM':timeOnly(new Date(to).toISOString())));
+  button.type='button';
+  button.onclick=()=>openBooking(day,new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(from)));
+  container.append(button);
+ });
+ area.append(container);
+}
+function renderDetail(){
+ $('dayTitle').textContent=dateLabel(selected);
+ const es=isCovered(selected)?dayBookings(selected):[];
+ const titles=titlesForDay(selected);
+ $('dayCourse').hidden=titles.length===0;$('dayCourse').textContent=titles.map(t=>t.title).join(' · ');
+ $('dayCount').textContent=isCovered(selected)?es.length+' reservation'+(es.length===1?'':'s'):'Schedule not yet loaded';
+ const list=$('dayBookings');list.replaceChildren();
+ if(!isCovered(selected))list.append(create('div','empty','Availability will appear after the schedule loads.'));
+ else if(!es.length)list.append(create('div','empty','No reservations on this day.'));
+ else es.forEach(b=>list.append(reservation(b,selected)));
+ $('newDay').disabled=selected<todayDate();
+ renderAvailability(selected,es);
+}
+function render(){
+ $('monthLabel').textContent=monthName(month);
+ $('calendarView').classList.toggle('active',view==='calendar');
+ $('listView').classList.toggle('active',view==='list');
+ $('calendarView').setAttribute('aria-pressed',String(view==='calendar'));
+ $('listView').setAttribute('aria-pressed',String(view==='list'));
+ if(view==='calendar')renderCalendar();else renderList();
+ renderDetail();
+ $('courseNote').hidden=!courseError&&!titleError&&!courses.length;
+ $('courseNote').textContent=[courseError,titleError,courses.length?'Automatic course titles use weekly closing dates; organizer titles take precedence on overlapping dates.':''].filter(Boolean).join(' ');
+}
+async function refresh(){
+ const seq=++refreshSeq,range=rangeForMonth(),wasLoaded=loaded&&loadedRange?.first===range.first&&loadedRange?.end===range.end;
+ if(!wasLoaded){loaded=false;bookings=[];customTitles=[]}
+ calendarError='';setStatus(wasLoaded?'Refreshing calendar…':'Loading reservations…');render();
+ try{
+  const [cap,bookResult,courseResult]=await Promise.all([getCapabilities(),getBookings(range.first,range.end).then(r=>({data:r}),e=>({error:e.message})),getCourses().then(r=>({data:r}),e=>({error:e.message}))]);
+  const titleResult=cap.calendar_titles?await getTitles(range).then(r=>({data:r}),e=>({error:e.message})):{data:[]};
+  if(seq!==refreshSeq)return;
+  setCapabilities(cap);
+  if(bookResult.error){loaded=false;bookings=[];calendarError=bookResult.error;setStatus('Unable to load reservations: '+calendarError,'error')}
+  else{bookings=bookResult.data;loaded=true;loadedRange=range;setStatus('Updated '+timeOnly(new Date().toISOString())+' · Central Time')}
+  courses=courseResult.data||[];courseError=courseResult.error?'Course schedule unavailable.':'';
+  customTitles=titleResult.data||[];titleError=titleResult.error?'Calendar titles unavailable.':'';
+  render();
  }catch(e){
-  $('message').className='error';
-  $('message').textContent=
-   e.message.includes('no_overlapping_bookings')
-   ?'This time is already reserved. Please choose another time.'
-   :'Not booked: '+e.message;
-
- }finally{
-  $('book').disabled=false;
+  if(seq!==refreshSeq)return;
+  loaded=false;bookings=[];calendarError=e.message;setStatus('Unable to load calendar: '+e.message,'error');render();
  }
+}
+function slotTimes(day){
+ const interval=capabilities.interval,key=day+'|'+interval;
+ if(slotsCache.has(key))return slotsCache.get(key);
+ const [a,b]=dayBounds(day);
+ const list=[];
+ for(let i=0;i<1440;i+=interval){
+  const hh=String(Math.floor(i/60)).padStart(2,'0'),mm=String(i%60).padStart(2,'0');
+  const value=hh+':'+mm;
+  let ts=NaN;
+  try{ts=b-a===DAY?a+i*60000:Date.parse(chicagoISO(day,value))}catch{}
+  list.push({value,ts,label:new Intl.DateTimeFormat('en-US',{timeZone:'UTC',hour:'numeric',minute:'2-digit'}).format(new Date(Date.UTC(2020,0,1,Math.floor(i/60),i%60)))});
+ }
+ if(slotsCache.size>30)slotsCache.clear();
+ slotsCache.set(key,list);
+ return list;
+}
+function populateDurations(keep){
+ const duration=$('duration');duration.replaceChildren();
+ for(let m=capabilities.interval;m<=MAX_DURATION;m+=capabilities.interval){
+  const h=Math.floor(m/60),rest=m%60;
+  const option=create('option','',(h?h+' hour'+(h===1?'':'s'):'')+(rest?(h?' ':'')+rest+' minutes':''));
+  option.value=String(m);duration.append(option);
+ }
+ duration.value=String(keep&&keep%capabilities.interval===0?keep:120);
+}
+function populateTimes(preferred){
+ const date=$('date').value,start=$('start');
+ const old=preferred||start.value;
+ start.replaceChildren();
+ if(!date)return;
+ const minutes=Number($('duration').value)||capabilities.interval;
+ for(const slot of slotTimes(date)){
+  const option=create('option','',slot.label);option.value=slot.value;
+  let reason='';
+  if(!Number.isFinite(slot.ts))reason='Unavailable (daylight saving time)';
+  else if(slot.ts<Date.now())reason='Past';
+  else if(formLoaded&&formBookings.some(b=>within(b,slot.ts,slot.ts+minutes*60000)))reason='Reserved';
+  option.disabled=!!reason;if(reason)option.textContent+=' · '+reason;
+  start.append(option);
+ }
+ const usable=Array.from(start.options).filter(x=>!x.disabled);
+ const desired=usable.find(x=>x.value===old)||usable.find(x=>x.value>=(old||'18:00'))||usable[0];
+ if(desired)start.value=desired.value;else start.selectedIndex=-1;
+ $('book').disabled=!desired;
+ preview();
+}
+async function bookingAvailability(preferred){
+ const sequence=++formSeq,day=$('date').value;
+ formLoaded=false;formBookings=[];populateTimes(preferred);
+ if(!day)return;
+ try{
+  // One extra day covers reservations ending after midnight.
+  const es=await getBookings(day,addDays(day,2));
+  if(sequence!==formSeq)return;
+  formLoaded=true;formBookings=es;populateTimes(preferred);
+ }catch{
+  if(sequence!==formSeq)return;
+  formLoaded=false;populateTimes(preferred);
+ }
+}
+function preview(){
+ const type=$('purpose').value;$('streamNote').hidden=!STREAM_TYPES.includes(type);
+ $('streamNote').querySelector('strong').textContent=typeLabel(type);
+ if(!$('start').value){$('preview').textContent='No matching start times. Try a shorter duration or another date.';return}
+ try{
+  const start=chicagoISO($('date').value,$('start').value);
+  const end=new Date(Date.parse(start)+Number($('duration').value)*60000).toISOString();
+  $('preview').textContent=display(start)+' to '+display(end)+(formLoaded?'':' · Availability will be checked when you reserve.');
+ }catch(e){$('preview').textContent=e.message}
+}
+function openBooking(day,preferred='18:00'){
+ const today=todayDate();
+ $('date').min=today;$('date').value=day<today?today:day;
+ $('code').value='';$('message').textContent='';$('message').className='dialog-status';
+ populateDurations(120);$('purpose').value='league';bookingAvailability(preferred);
+ $('bookingDialog').showModal();
+}
+$('date').onchange=()=>bookingAvailability();
+$('duration').onchange=()=>populateTimes();
+$('start').onchange=preview;$('purpose').onchange=preview;
+$('form').onsubmit=async event=>{
+ event.preventDefault();const button=$('book');
+ if(button.disabled)return;button.disabled=true;
+ $('message').className='dialog-status';$('message').textContent='Checking and reserving…';
+ try{
+  const start=chicagoISO($('date').value,$('start').value);
+  const minutes=Number($('duration').value),type=$('purpose').value,player=$('player').value.trim();
+  if(!player)throw Error('Enter a player name.');
+  if(Date.parse(start)<Date.now())throw Error('Please select a future tee time.');
+  const result=await api('rpc/'+(capabilities.interval===5?'book_simulator_calendar':'book_simulator'),{
+   method:'POST',body:JSON.stringify({p_player_name:player,p_booking_type:type,p_start_time:start,p_duration_minutes:minutes,p_booking_code:$('code').value})
+  });
+  if(!result)throw Error('Reservation was not confirmed.');
+  $('code').value='';selected=$('date').value;month=monthFirst(selected);
+  $('bookingDialog').close();await refresh();
+  setStatus(typeLabel(type)+' confirmed!','success');
+ }catch(e){
+  $('message').className='dialog-status error';
+  $('message').textContent=e.message.includes('no_overlapping_bookings')?'This time is already reserved. Choose another slot. To stream an existing booking, use its Add livestream button (when available).':'Not booked: '+e.message;
+ }finally{button.disabled=false}
 };
-
-$('cancelMethod').onchange=()=>{
+function syncCredential(){
+ const admin=actionMode==='cancel'&&$('cancelMethod').value==='admin';
+ $('actionCredentialLabel').textContent=admin?'Organizer admin password':'League booking code';
+ $('actionCredential').value='';
+}
+function openAction(b,mode){
+ actionBooking=b;actionMode=mode;
+ $('cancelOptions').hidden=mode!=='cancel';
+ $('cancelMethod').value='league';syncCredential();
+ $('actionTitle').textContent=mode==='stream'?'Add livestream':'Cancel reservation';
+ $('actionInfo').textContent=b.player_name+' · '+display(b.start_time)+' – '+display(b.end_time)+(mode==='stream'?'. This keeps the same tee time and marks it for YouTube livestreaming.':'. This releases the reservation and any associated livestream.');
+ $('actionSubmit').textContent=mode==='stream'?'Enable livestream':'Confirm cancellation';
+ $('actionMessage').textContent='';$('actionMessage').className='dialog-status';$('actionDialog').showModal();
+}
+$('cancelMethod').onchange=syncCredential;
+$('actionForm').onsubmit=async e=>{
+ e.preventDefault();if(!actionBooking)return;
+ const button=$('actionSubmit'),b=actionBooking,mode=actionMode,credential=$('actionCredential').value;
  const admin=$('cancelMethod').value==='admin';
-
- $('cancelCredentialLabel').textContent=
-  admin?'Admin password':'League booking code';
-
- $('adminPassword').placeholder=
-  admin
-  ?'Enter your private admin password'
-  :'Enter the league booking code';
-
- $('adminPassword').value='';
- $('adminMessage').textContent='';
+ button.disabled=true;$('actionMessage').className='dialog-status';$('actionMessage').textContent=mode==='stream'?'Enabling livestream…':'Canceling reservation…';
+ try{
+  let path,body;
+  if(mode==='stream'){path='enable_simulator_livestream';body={p_booking_id:b.id,p_booking_code:credential}}
+  else if(admin){path='cancel_simulator_booking';body={p_booking_id:b.id,p_admin_password:credential}}
+  else{path='cancel_simulator_booking_with_code';body={p_booking_id:b.id,p_cancel_code:credential}}
+  const result=await api('rpc/'+path,{method:'POST',body:JSON.stringify(body)});
+  if(result!==true)throw Error('Change was not confirmed.');
+  $('actionCredential').value='';$('actionDialog').close();await refresh();
+  setStatus(mode==='stream'?'Livestream enabled. Original reservation kept.':'Reservation canceled.','success');
+ }catch(e){$('actionMessage').className='dialog-status error';$('actionMessage').textContent=e.message}
+ finally{button.disabled=false}
 };
-
+function titleDefaults(){
+ editingTitle=null;$('eventTitle').value='';$('eventPassword').value='';
+ const monday=addDays(selected,-((weekday(selected)+6)%7));
+ $('eventStart').value=monday;$('eventEnd').value=addDays(monday,6);$('eventEnd').min=monday;
+ $('saveTitle').textContent='Create title';$('resetTitle').hidden=true;$('deleteTitle').hidden=true;
+ $('titleMessage').textContent='';$('titleMessage').className='dialog-status';
+}
+function editTitle(t){
+ editingTitle=t;$('eventTitle').value=t.title;$('eventStart').value=t.start_date;$('eventEnd').min=t.start_date;$('eventEnd').value=t.end_date;$('eventPassword').value='';
+ $('saveTitle').textContent='Save changes';$('resetTitle').hidden=false;$('deleteTitle').hidden=false;$('titleMessage').textContent='';
+}
+function renderTitleList(){
+ const list=$('titleList');list.replaceChildren();
+ if(!customTitles.length)list.append(create('p','muted small','No custom titles in the displayed calendar.'));
+ customTitles.forEach(t=>{
+  const item=create('div','item');const info=create('div','item-info');
+  info.append(create('strong','',t.title),create('div','muted',dateLabel(t.start_date)+' – '+dateLabel(t.end_date)));
+  const edit=create('button','btn secondary','Edit');edit.type='button';edit.style.padding='6px 9px';edit.onclick=()=>editTitle(t);
+  item.append(info,edit);list.append(item);
+ });
+}
+$('manageTitles').onclick=()=>{titleDefaults();renderTitleList();$('titlesDialog').showModal()};
+$('resetTitle').onclick=titleDefaults;
+$('eventStart').onchange=()=>{$('eventEnd').min=$('eventStart').value;if($('eventEnd').value<$('eventStart').value)$('eventEnd').value=$('eventStart').value};
+async function saveTitle(remove=false){
+ const password=$('eventPassword').value;
+ if(!password){$('titleMessage').className='dialog-status error';$('titleMessage').textContent='Enter the organizer admin password.';return}
+ if(remove&&(!editingTitle||!confirm('Remove the calendar title "'+editingTitle.title+'"? Tee-time bookings will not be affected.')))return;
+ const save=$('saveTitle'),del=$('deleteTitle');save.disabled=del.disabled=true;
+ $('titleMessage').className='dialog-status';$('titleMessage').textContent=remove?'Removing title…':'Saving title…';
+ try{
+  const result=await api('rpc/'+(remove?'delete_simulator_calendar_event':'save_simulator_calendar_event'),{method:'POST',body:JSON.stringify(remove?{p_event_id:editingTitle.id,p_admin_password:password}:{p_event_id:editingTitle?.id??null,p_title:$('eventTitle').value.trim(),p_start_date:$('eventStart').value,p_end_date:$('eventEnd').value,p_admin_password:password})});
+  if(!result)throw Error('Title change not confirmed.');
+  if(!remove){selected=$('eventStart').value;month=monthFirst(selected)}
+  await refresh();titleDefaults();renderTitleList();
+  $('titleMessage').className='dialog-status success';$('titleMessage').textContent=remove?'Title removed.':'Calendar title saved.';
+ }catch(e){$('titleMessage').className='dialog-status error';$('titleMessage').textContent=e.message}
+ finally{save.disabled=del.disabled=false}
+}
+$('titleForm').onsubmit=e=>{e.preventDefault();saveTitle()};
+$('deleteTitle').onclick=()=>saveTitle(true);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+$('bookingDialog').addEventListener('close',()=>{$('code').value='';++formSeq});
+$('actionDialog').addEventListener('close',()=>{$('actionCredential').value=''});
+$('titlesDialog').addEventListener('close',()=>{$('eventPassword').value=''});
+$('newTop').onclick=()=>openBooking(selected);$('newDay').onclick=()=>openBooking(selected);
+$('calendarView').onclick=()=>{view='calendar';render()};
+$('listView').onclick=()=>{view='list';render()};
+function navigate(n){month=monthShift(month,n);selected=month;refresh()}
+$('prev').onclick=()=>navigate(-1);$('next').onclick=()=>navigate(1);
+$('today').onclick=()=>{selected=todayDate();month=monthFirst(selected);refresh()};
 $('refresh').onclick=refresh;
+let swipe=null;
+$('calendar').addEventListener('touchstart',e=>{if(view==='calendar'&&e.touches.length===1)swipe={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+$('calendar').addEventListener('touchend',e=>{
+ if(!swipe||!e.changedTouches.length){swipe=null;return}
+ const dx=e.changedTouches[0].clientX-swipe.x,dy=e.changedTouches[0].clientY-swipe.y;swipe=null;
+ if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.8)navigate(dx<0?1:-1);
+},{passive:true});
+setCapabilities(null);refresh();
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))refresh()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))refresh()});
 
-refresh();
-
-setInterval(()=>{
- const today=chicagoDate();
- const shown=$('scheduleRange').dataset.today;
-
- if(shown!==today){
-  $('date').min=today;
-  if($('date').value<today){
-   $('date').value=today;
-   preview();
-  }
-  refresh();
- }
-},60000);
 </script>
 </body>
 </html>
