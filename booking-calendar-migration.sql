@@ -4,56 +4,44 @@
 -- rather than granting calendar-title permissions using a guessed setting.
 begin;
 
--- Validate the existing shared booking-code authentication and locate the exact
--- organizer password setting used by the existing cancellation RPC.
+-- Verified against the production booking and cancellation RPCs.
+-- Reuse the precise organizer-password hash used by the existing cancellation
+-- function, without reading or changing its password or hash.
 do $guard$
 declare
   booking_def text;
   cancellation_def text;
-  admin_setting text;
-  candidate_count integer;
-  password_hash text;
 begin
   select pg_catalog.pg_get_functiondef('public.book_simulator(text,text,timestamp with time zone,integer,text)'::regprocedure) into booking_def;
-  select pg_catalog.pg_get_functiondef('public.cancel_simulator_booking(uuid,text)'::regprocedure) into cancellation_def;
+  select pg_catalog.pg_get_functiondef('public.cancel_simulator_booking(text,text)'::regprocedure) into cancellation_def;
   if position('extensions.crypt' in lower(booking_def)) = 0
+    or position('public.league_settings' in lower(booking_def)) = 0
     or position('booking_code' in lower(booking_def)) = 0
-    or position('extensions.crypt' in lower(cancellation_def)) = 0 then
-    raise exception 'Existing booking/admin password verification differs from the expected crypt-based implementation. No changes applied; inspect both existing functions first.';
+    or position('extensions.crypt' in lower(cancellation_def)) = 0
+    or position('public.sgl_admin_cancellation_settings' in lower(cancellation_def)) = 0
+    or position('password_hash' in lower(cancellation_def)) = 0 then
+    raise exception 'Existing password verification differs from the expected implementation. No changes applied.';
   end if;
-  select count(distinct m[1]), min(m[1])
-    into candidate_count, admin_setting
-    from pg_catalog.regexp_matches(cancellation_def, 'setting_name[[:space:]]*=[[:space:]]*''([^'']+)''', 'gi') as m
-    where lower(m[1]) <> 'booking_code' and lower(m[1]) ~ '(admin|cancel|organizer)';
-  if candidate_count <> 1 then
-    raise exception 'Could not uniquely identify the existing organizer password setting. No changes applied; inspect cancel_simulator_booking first.';
+  if not exists (select 1 from public.sgl_admin_cancellation_settings where singleton=true and password_hash is not null) then
+    raise exception 'Organizer password is not configured. No changes applied.';
   end if;
-  select setting_hash into password_hash
-    from public.league_settings where setting_name = admin_setting;
-  if password_hash is null or length(password_hash) < 20 then
-    raise exception 'Organizer password hash is missing. No changes applied.';
+  if not exists (select 1 from public.league_settings where setting_name='booking_code' and setting_hash is not null) then
+    raise exception 'League booking code is not configured. No changes applied.';
   end if;
-  select setting_hash into password_hash from public.league_settings where setting_name='booking_code';
-  if password_hash is null or length(password_hash) < 20 then
-    raise exception 'League booking code hash is missing. No changes applied.';
-  end if;
-  -- Build a private helper tied to the existing organizer setting. Its only callers
-  -- will be the two security-definer event mutation functions below.
-  execute format($definition$
-    create or replace function public.simulator_calendar_require_admin(p_password text)
-    returns void language plpgsql security definer set search_path to ''
-    as $fn$
-    declare v_hash text;
-    begin
-      select setting_hash into v_hash from public.league_settings where setting_name = %L;
-      if v_hash is null or p_password is null or extensions.crypt(p_password, v_hash) is distinct from v_hash then
-        raise exception 'Incorrect organizer admin password.';
-      end if;
-    end
-    $fn$
-  $definition$, admin_setting);
 end
 $guard$;
+
+create or replace function public.simulator_calendar_require_admin(p_password text)
+returns void language plpgsql security definer set search_path to ''
+as $fn$
+declare v_hash text;
+begin
+  select password_hash into v_hash from public.sgl_admin_cancellation_settings where singleton=true;
+  if v_hash is null or p_password is null or extensions.crypt(p_password,v_hash) is distinct from v_hash then
+    raise exception 'Incorrect organizer admin password.';
+  end if;
+end
+$fn$;
 
 revoke all on function public.simulator_calendar_require_admin(text) from public, anon, authenticated;
 
@@ -84,8 +72,8 @@ begin
   if v_hash is null or p_booking_code is null or extensions.crypt(p_booking_code, v_hash) is distinct from v_hash then
     raise exception 'Incorrect league booking code.';
   end if;
-  if p_player_name is null or length(btrim(p_player_name)) = 0 or length(btrim(p_player_name)) > 80 then
-    raise exception 'Enter a valid player name (1–80 characters).';
+  if p_player_name is null or length(btrim(p_player_name)) not between 2 and 80 then
+    raise exception 'Enter a valid player name (2–80 characters).';
   end if;
   if p_booking_type is null or p_booking_type not in ('league','livestream','practice','livestream_practice','warmup') then
     raise exception 'Invalid booking type.';
