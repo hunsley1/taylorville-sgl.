@@ -3,7 +3,12 @@ name: SGT Automatic Score Import
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/10 * * * *"
+    # Avoid the top-of-hour and shared ten-minute scheduling peaks.
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_run:
+    workflows: ["SGT Automatic Tournament Discovery"]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,6 +19,14 @@ concurrency:
 
 jobs:
   import-scores:
+    # Only trust discovery runs from this repository's main branch.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.event == 'schedule' ||
+        github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
