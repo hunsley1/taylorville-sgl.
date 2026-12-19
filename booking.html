@@ -102,6 +102,7 @@ footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
 <div class="fields"><div><label for="start">Start time</label><select id="start" required></select></div><div><label for="duration">Duration</label><select id="duration" required></select></div></div>
 <label for="purpose">Purpose</label><select id="purpose"><option value="league">League match</option><option value="livestream">Livestream league match</option><option value="practice">Practice</option><option value="livestream_practice">Livestream practice</option><option value="warmup">Warm-up and match</option></select>
 <div id="streamNote" class="notice gold" hidden><strong></strong><p>Marks this reservation for the existing YouTube livestream automation. Broadcast depends on equipment availability.</p><p id="upgradeHint" hidden>Already booked? Select your reservation on the calendar and choose Add livestream instead.</p></div>
+<div id="bookingMusicField" hidden><label for="bookingMusic">Livestream music</label><select id="bookingMusic" disabled></select><p class="muted small">Music plays on YouTube only. If unavailable, the stream continues without music.</p></div>
 <label for="code">Private league booking code</label><input id="code" type="password" required autocomplete="off">
 <p id="preview" class="muted"></p>
 <p id="message" role="status" class="dialog-status"></p>
@@ -112,6 +113,7 @@ footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
 <div class="dialog-title"><h2 id="actionTitle"></h2><button class="close" type="button" data-close="actionDialog" aria-label="Close">×</button></div>
 <p id="actionInfo" class="muted"></p>
 <form id="actionForm">
+<div id="upgradeMusicField" hidden><label for="upgradeMusic">Livestream music</label><select id="upgradeMusic" disabled></select><p class="muted small">Music plays on YouTube only. If unavailable, the stream continues without music.</p></div>
 <div id="cancelOptions" hidden><label for="cancelMethod">Cancellation method</label><select id="cancelMethod"><option value="league">League booking code</option><option value="admin">Organizer admin password</option></select><p class="muted small">Anyone with the shared league booking code can cancel a reservation.</p></div>
 <label id="actionCredentialLabel" for="actionCredential">League booking code</label><input id="actionCredential" type="password" required autocomplete="off">
 <p id="actionMessage" role="status" class="dialog-status"></p><button id="actionSubmit" class="btn full" type="submit"></button>
@@ -277,6 +279,19 @@ async function api(path,options={}){
 
 const MAX_DURATION=360;
 const STREAM_TYPES=['livestream','livestream_practice'];
+const MUSIC_OPTIONS=[
+ ['mix','Mix of Everything'],['country','Country'],['rock','Rock'],['hiphop','Hip-hop/Rap'],
+ ['pop','Pop'],['classic_rock','Classic Rock'],['electronic','Electronic/Dance'],
+ ['blues','Jazz/Blues'],['instrumental','Chill/Instrumental'],['none','No Music']
+];
+for(const id of ['bookingMusic','upgradeMusic']){
+ for(const [value,label] of MUSIC_OPTIONS)$(id).add(new Option(label,value));
+}
+function showMusic(id,live){
+ const visible=live&&capabilities.music;
+ $(id+'Field').hidden=$(id).disabled=!visible;
+ if(!visible)$(id).value='mix';
+}
 const DAY=86400000;
 const todayDate=()=>chicagoDate();
 const dateObject=s=>new Date(s+'T12:00:00Z');
@@ -296,7 +311,7 @@ const within=(b,start,end)=>Date.parse(b.start_time)<end&&Date.parse(b.end_time)
 const startsAfterNow=b=>Date.parse(b.start_time)>Date.now();
 let month=monthFirst(todayDate()),selected=todayDate(),view='calendar';
 let bookings=[],courses=[],customTitles=[],loadedRange=null,loaded=false,calendarError='',courseError='',titleError='',refreshSeq=0;
-let capabilities={interval:15,upgrade:false,titles:false},actionBooking=null,actionMode='',editingTitle=null;
+let capabilities={interval:15,upgrade:false,titles:false,music:false},actionBooking=null,actionMode='',editingTitle=null;
 let formBookings=[],formLoaded=false,formSeq=0;
 let slotsCache=new Map();
 function rangeForMonth(){
@@ -314,7 +329,9 @@ function setStatus(message,cls=''){ $('status').className='status'+(cls?' '+cls:
 function normalizedName(s){return String(s||'').trim().toLowerCase()}
 function setCapabilities(value){
  const interval=Number(value?.interval_minutes);
- capabilities={interval:interval===5?5:15,upgrade:value?.livestream_upgrade===true,titles:value?.calendar_titles===true};
+ capabilities={interval:interval===5?5:15,upgrade:value?.livestream_upgrade===true,titles:value?.calendar_titles===true,music:interval===5&&value?.music===true};
+ showMusic('bookingMusic',STREAM_TYPES.includes($('purpose').value));
+ showMusic('upgradeMusic',actionMode==='stream'&&capabilities.upgrade);
  $('rules').textContent='One simulator · Open 24/7 · '+capabilities.interval+'-minute intervals · Up to 6 hours · Central Time';
  $('featureNote').hidden=capabilities.interval===5&&capabilities.upgrade;
  $('featureNote').textContent='Current booking rules remain in effect until the booking database update is installed.';
@@ -322,7 +339,11 @@ function setCapabilities(value){
  $('manageEvents').hidden=!capabilities.titles;
 }
 async function getCapabilities(){
- try{return await api('rpc/simulator_calendar_capabilities')}catch{return {interval_minutes:15,livestream_upgrade:false,calendar_titles:false}}
+ const [calendar,music]=await Promise.all([
+  api('rpc/simulator_calendar_capabilities').catch(()=>null),
+  api('rpc/simulator_livestream_music_enabled').catch(()=>false)
+ ]);
+ return {...calendar,music:music===true};
 }
 async function getBookings(first,end){
  const start=chicagoISO(first,'00:00'),finish=chicagoISO(end,'00:00');
@@ -615,6 +636,7 @@ async function bookingAvailability(preferred){
 }
 function preview(){
  const type=$('purpose').value;$('streamNote').hidden=!STREAM_TYPES.includes(type);
+ showMusic('bookingMusic',STREAM_TYPES.includes(type));
  $('streamNote').querySelector('strong').textContent=typeLabel(type);
  if(!$('start').value){$('preview').textContent='No matching start times. Try a shorter duration or another date.';return}
  try{
@@ -627,7 +649,7 @@ function openBooking(day,preferred='18:00'){
  const today=todayDate();
  $('date').min=today;$('date').value=day<today?today:day;
  $('code').value='';$('message').textContent='';$('message').className='dialog-status';
- populateDurations(120);$('purpose').value='league';bookingAvailability(preferred);
+ $('bookingMusic').value='mix';populateDurations(120);$('purpose').value='league';bookingAvailability(preferred);
  $('bookingDialog').showModal();
 }
 $('date').onchange=()=>bookingAvailability();
@@ -642,9 +664,13 @@ $('form').onsubmit=async event=>{
   const minutes=Number($('duration').value),type=$('purpose').value,player=$('player').value.trim();
   if(!player)throw Error('Enter a player name.');
   if(Date.parse(start)<Date.now())throw Error('Please select a future tee time.');
-  const result=await api('rpc/'+(capabilities.interval===5?'book_simulator_calendar':'book_simulator'),{
-   method:'POST',body:JSON.stringify({p_player_name:player,p_booking_type:type,p_start_time:start,p_duration_minutes:minutes,p_booking_code:$('code').value})
-  });
+  const body={p_player_name:player,p_booking_type:type,p_start_time:start,p_duration_minutes:minutes,p_booking_code:$('code').value};
+  let path=capabilities.interval===5?'book_simulator_calendar':'book_simulator';
+  if(capabilities.music&&STREAM_TYPES.includes(type)){
+   path='book_simulator_calendar_music';
+   body.p_music_genre=$('bookingMusic').value;
+  }
+  const result=await api('rpc/'+path,{method:'POST',body:JSON.stringify(body)});
   if(!result)throw Error('Reservation was not confirmed.');
   $('code').value='';selected=$('date').value;month=monthFirst(selected);
   $('bookingDialog').close();await refresh();
@@ -661,6 +687,7 @@ function syncCredential(){
 }
 function openAction(b,mode){
  actionBooking=b;actionMode=mode;
+ $('upgradeMusic').value='mix';showMusic('upgradeMusic',mode==='stream'&&capabilities.upgrade);
  $('cancelOptions').hidden=mode!=='cancel';
  $('cancelMethod').value='league';syncCredential();
  $('actionTitle').textContent=mode==='stream'?'Add livestream':'Cancel reservation';
@@ -676,7 +703,12 @@ $('actionForm').onsubmit=async e=>{
  button.disabled=true;$('actionMessage').className='dialog-status';$('actionMessage').textContent=mode==='stream'?'Enabling livestream…':'Canceling reservation…';
  try{
   let path,body;
-  if(mode==='stream'){path='enable_simulator_livestream';body={p_booking_id:b.id,p_booking_code:credential}}
+  if(mode==='stream'){
+   path='enable_simulator_livestream';body={p_booking_id:b.id,p_booking_code:credential};
+   if(capabilities.music&&capabilities.upgrade){
+    path='enable_simulator_livestream_music';body.p_music_genre=$('upgradeMusic').value;
+   }
+  }
   else if(admin){path='cancel_simulator_booking';body={p_booking_id:b.id,p_admin_password:credential}}
   else{path='cancel_simulator_booking_with_code';body={p_booking_id:b.id,p_cancel_code:credential}}
   const result=await api('rpc/'+path,{method:'POST',body:JSON.stringify(body)});
