@@ -280,9 +280,9 @@ async function api(path,options={}){
 const MAX_DURATION=360;
 const STREAM_TYPES=['livestream','livestream_practice'];
 const MUSIC_OPTIONS=[
- ['mix','Mix of Everything'],['country','Country'],['rock','Rock'],['hiphop','Hip-hop/Rap'],
+ ['rock','Rock'],['mix','Mix of Everything'],['country','Country'],['hiphop','Hip-hop/Rap'],
  ['pop','Pop'],['classic_rock','Classic Rock'],['electronic','Electronic/Dance'],
- ['blues','Jazz/Blues'],['instrumental','Chill/Instrumental'],['none','No Music']
+ ['blues','Jazz/Blues'],['instrumental','Chill/Vocals'],['none','No Music']
 ];
 for(const id of ['bookingMusic','upgradeMusic']){
  for(const [value,label] of MUSIC_OPTIONS)$(id).add(new Option(label,value));
@@ -290,7 +290,7 @@ for(const id of ['bookingMusic','upgradeMusic']){
 function showMusic(id,live){
  const visible=live&&capabilities.music;
  $(id+'Field').hidden=$(id).disabled=!visible;
- if(!visible)$(id).value='mix';
+ if(!visible)$(id).value='rock';
 }
 const DAY=86400000;
 const todayDate=()=>chicagoDate();
@@ -649,7 +649,7 @@ function openBooking(day,preferred='18:00'){
  const today=todayDate();
  $('date').min=today;$('date').value=day<today?today:day;
  $('code').value='';$('message').textContent='';$('message').className='dialog-status';
- $('bookingMusic').value='mix';populateDurations(120);$('purpose').value='league';bookingAvailability(preferred);
+ $('bookingMusic').value='rock';populateDurations(120);$('purpose').value='league';bookingAvailability(preferred);
  $('bookingDialog').showModal();
 }
 $('date').onchange=()=>bookingAvailability();
@@ -687,7 +687,7 @@ function syncCredential(){
 }
 function openAction(b,mode){
  actionBooking=b;actionMode=mode;
- $('upgradeMusic').value='mix';showMusic('upgradeMusic',mode==='stream'&&capabilities.upgrade);
+ $('upgradeMusic').value='rock';showMusic('upgradeMusic',mode==='stream'&&capabilities.upgrade);
  $('cancelOptions').hidden=mode!=='cancel';
  $('cancelMethod').value='league';syncCredential();
  $('actionTitle').textContent=mode==='stream'?'Add livestream':'Cancel reservation';

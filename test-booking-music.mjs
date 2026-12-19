@@ -22,10 +22,10 @@ runInNewContext(source.replace('setCapabilities(null);refresh();','setCapabiliti
 `,ctx);
 const event={preventDefault(){}};
 const booking={id:'existing',player_name:'fixture',start_time:'2099-01-01T12:00:00Z',end_time:'2099-01-01T13:00:00Z'};
-const genres=['mix','country','rock','hiphop','pop','classic_rock','electronic','blues','instrumental','none'];
+const genres=['rock','mix','country','hiphop','pop','classic_rock','electronic','blues','instrumental','none'];
 for(const id of ['bookingMusic','upgradeMusic']){
  assert.deepEqual(nodes[id].options.map(o=>o.value),genres);
- assert.equal(nodes[id].value,'mix');
+ assert.equal(nodes[id].value,'rock');
 }
 for(const [interval,music] of [[15,false],[5,false],[5,true]]){
  ctx.setCapabilities({interval_minutes:interval,music,livestream_upgrade:true,calendar_titles:true});
@@ -46,7 +46,7 @@ for(const [interval,music] of [[15,false],[5,false],[5,true]]){
  }
  for(const genre of genres){
   ctx.openAction(booking,'stream');
-  assert.equal(nodes.upgradeMusic.value,'mix');
+  assert.equal(nodes.upgradeMusic.value,'rock');
   assert.equal(nodes.upgradeMusicField.hidden,!music);
   nodes.upgradeMusic.value=genre;
   nodes.actionCredential.value='test';

@@ -30,7 +30,7 @@ as $fn$ select false $fn$;
 
 create or replace function public.book_simulator_calendar_music(
   p_player_name text, p_booking_type text, p_start_time timestamptz,
-  p_duration_minutes integer, p_booking_code text, p_music_genre text default 'mix'
+  p_duration_minutes integer, p_booking_code text, p_music_genre text default 'rock'
 ) returns uuid language plpgsql security definer set search_path to ''
 as $fn$
 declare v_id uuid;
@@ -53,7 +53,7 @@ end
 $fn$;
 
 create or replace function public.enable_simulator_livestream_music(
-  p_booking_id uuid, p_booking_code text, p_music_genre text default 'mix'
+  p_booking_id uuid, p_booking_code text, p_music_genre text default 'rock'
 ) returns boolean language plpgsql security definer set search_path to ''
 as $fn$
 begin
