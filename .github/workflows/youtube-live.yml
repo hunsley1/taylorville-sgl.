@@ -166,8 +166,8 @@ jobs:
               or previous.get("channelId") != CHANNEL
           )
 
-          # Refresh the timestamp periodically without
-          # creating a commit every five minutes.
+          # Publish fresher confirmation while broadcasting so the app can safely show LIVE.
+          # Manual status checks always publish; offline heartbeat stays at 30 minutes.
           refresh = True
 
           try:
@@ -175,9 +175,11 @@ jobs:
                   previous.get("checkedAt", "")
               )
 
+              heartbeat_seconds = 420 if video_id else 1800
               refresh = (
-                  now - last_check
-              ).total_seconds() >= 1800
+                  os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+                  or (now - last_check).total_seconds() >= heartbeat_seconds
+              )
 
           except (ValueError, TypeError):
               pass
