@@ -1,10 +1,9 @@
-
 {
   "id": "/taylorville-sgl./",
-  "name": "Taylorville Simulator Golf League",
+  "name": "Taylorville Golf Simulator League",
   "short_name": "TGSL",
   "description": "Live golf, standings, simulator bookings and league results.",
-  "start_url": "/taylorville-sgl./index.html",
+  "start_url": "/taylorville-sgl./app.html",
   "scope": "/taylorville-sgl./",
   "display": "standalone",
   "background_color": "#07180f",

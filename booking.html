@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#092316">
 <link rel="manifest" href="/taylorville-sgl./manifest.webmanifest">
 <link rel="apple-touch-icon" href="/taylorville-sgl./icons/tgsl-192.png">
-<title>Tee Times | Taylorville SGL</title>
+<title>Tee Times | Taylorville TGSL</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f6ed;background:#07180f;color-scheme:dark;--gold:#f0c65f;--border:#b9a05c;--muted:#c5cfbe}
 *{box-sizing:border-box}
@@ -76,11 +76,12 @@ footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
 @media(min-width:790px){.week{--dayheight:34px;--courseheight:24px;--contentheight:100px}.event{font-size:13px;padding:5px 6px}.course{font-size:13px;line-height:20px}.day{font-size:15px;padding:5px 8px}.events{padding:4px 4px 6px}.tabs{max-width:360px}}
 @media(max-width:550px){main{padding:12px 7px 25px}.panel{padding:13px 7px}.toprow{padding:0 4px}.toprow .btn{padding:9px 11px;font-size:12px}.monthrow{padding:0 3px}.monthrow h2{font-size:20px}.week{--dayheight:27px;--courseheight:21px;--contentheight:70px}.event{font-size:10px;padding:4px 2px}.course{font-size:10px}.day{padding:2px 4px}.legend{gap:7px 10px}.detail{padding:12px}.item-actions{gap:4px}.item-actions button{font-size:10px;padding:7px}.fields{gap:8px}}
 </style>
+<link rel="stylesheet" href="tgsl-app.css?v=1">
 </head>
-<body>
-<header><div class="crest">❧ ⚑ ❧</div><div class="brand">TAYLORVILLE <span>SGL</span></div><div class="subtitle">SIMULATOR GOLF LEAGUE</div></header>
+<body class="tgsl-app tgsl-subpage">
+<header class="tgsl-header"><a class="tgsl-logo" href="app.html" aria-label="Taylorville Golf Simulator League home"><span class="tgsl-town">TAYLORVILLE</span><span class="tgsl-mark">TGSL</span><span class="tgsl-name">GOLF SIMULATOR LEAGUE</span><span class="tgsl-ball-rule"><span class="tgsl-ball"></span></span></a></header>
 <main>
-<a class="back" href="index.html">← Taylorville SGL standings</a>
+<a class="back" href="app.html">← TGSL home</a>
 <section class="panel">
 <div class="toprow"><div><h1>Reserve your tee time</h1><p class="muted" id="rules">One simulator · Open 24/7 · Central Time</p></div><button id="newTop" type="button" class="btn">＋ New booking</button></div>
 <div class="tabs" aria-label="Schedule view"><button id="calendarView" class="active" aria-pressed="true">▦ Calendar</button><button id="listView" aria-pressed="false">☰ List</button></div>
@@ -782,5 +783,6 @@ setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))re
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))refresh()});
 
 </script>
+<nav class="tgsl-nav" aria-label="Main navigation"><a href="app.html" data-nav="home"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M2 10 12 1l10 9v2h-3v10h-5v-7h-4v7H5V12H2z"/></svg><span>Home</span></a><a href="app.html#standings" data-nav="standings"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M6 2h12v4h4v4c0 4-3 6-7 7l-2 2v2h5v2H6v-2h5v-2l-2-2c-4-1-7-3-7-7V6h4V2zm0 6H4v2c0 2 1 4 4 5-1-2-2-4-2-7zm12 0c0 3-1 5-2 7 3-1 4-3 4-5V8z"/></svg><span>Standings</span></a><a href="booking.html" data-nav="book" aria-current="page"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M3 5h18v17H3zM3 10h18M7 2v6M17 2v6"/><path d="M6 12h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 17h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2z"/></svg><span>Book</span></a><a href="watch-live.html" data-nav="live"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><rect x="1.5" y="3" width="21" height="18" rx="3.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="m9 7 8 5-8 5z"/></svg><span>Live</span></a><a href="app.html#more" data-nav="more"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="20" cy="12" r="2.4"/></svg><span>More</span></a></nav>
 </body>
 </html>

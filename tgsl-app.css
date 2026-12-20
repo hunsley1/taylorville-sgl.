@@ -1,0 +1,59 @@
+/* Shared TGSL branding and mobile app navigation. */
+:root{--tgsl-gold:#efc765;--tgsl-night:#041910;--tgsl-nav-height:76px;--tgsl-safe:env(safe-area-inset-bottom,0px)}
+body.tgsl-app{min-height:100vh;padding-bottom:calc(var(--tgsl-nav-height) + var(--tgsl-safe) + 20px);overflow-x:hidden}
+.tgsl-app [hidden]{display:none!important}
+.tgsl-app a:focus-visible,.tgsl-app button:focus-visible{outline:3px solid #ffe4a0;outline-offset:3px}
+.tgsl-app .tgsl-header{border:0;background:none;text-align:center;padding:12px 12px 8px}
+.tgsl-app .tgsl-header .top{padding:0}
+.tgsl-logo{display:flex;flex-direction:column;align-items:center;max-width:520px;margin:0 auto;text-decoration:none;color:#fff;text-shadow:0 3px 9px #000;line-height:1}
+.tgsl-town{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:800;font-size:clamp(20px,6.2vw,40px);letter-spacing:.06em;color:#eae9e5}
+.tgsl-mark{position:relative;display:block;z-index:0;padding:.01em .16em .02em .12em;font-family:'Arial Black','Arial',system-ui,sans-serif;font-size:clamp(62px,19.2vw,132px);font-weight:1000;line-height:.87;font-style:italic;letter-spacing:-.105em;transform:skewX(-8deg);color:#ddd;background:linear-gradient(180deg,#fff 6%,#f5f5f5 24%,#a7abad 48%,#e9e9e9 68%,#c1c4c7 92%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 3px 2px #000b);text-shadow:none}
+.tgsl-mark:before{content:'';position:absolute;left:-.25em;top:.01em;width:.74em;height:.81em;border-left:.13em solid #f5f5f5;border-radius:50%;transform:rotate(-19deg);z-index:-1;filter:drop-shadow(1px 2px 1px #0008)}
+.tgsl-name{font-size:clamp(10px,3.35vw,20px);letter-spacing:.16em;font-weight:850;font-style:italic;white-space:nowrap;margin-top:9px;text-shadow:0 2px 5px #000}
+.tgsl-ball-rule{display:flex;align-items:center;gap:10px;width:72%;max-width:360px;margin-top:7px}
+.tgsl-ball-rule:before,.tgsl-ball-rule:after{content:'';flex:1;height:4px;background:linear-gradient(90deg,transparent,#e0a840 30%,#fff1b0 64%,#d59c37);clip-path:polygon(0 50%,100% 0,100% 100%)}
+.tgsl-ball-rule:after{transform:scaleX(-1)}
+.tgsl-ball{width:clamp(25px,7vw,41px);aspect-ratio:1;border-radius:100%;display:inline-block;background:radial-gradient(circle at 32% 25%,#fff3 0 23%,#1114 80%),radial-gradient(circle,#b6b8b7 17%,#fff 25%,#e5e6e4 52%,#9a9d99 73%) 0 0/6px 6px,#e7e9e5;box-shadow:inset -4px -6px 8px #0007,0 3px 6px #000b}
+.tgsl-scene{width:100%;background:linear-gradient(180deg,#041811bb 0,#041b1230 37%,#03201322 80%,#071b1033 100%),url('assets/tgsl-course.webp') center center/cover no-repeat;padding-top:max(9px,env(safe-area-inset-top,0px));padding-bottom:30px}
+.tgsl-index.route-home{background:var(--tgsl-night)}
+.tgsl-index:not(.route-home) .tgsl-scene{background-position:center 35%;padding:5px 0;border-bottom:1px solid #ae954e66}
+.tgsl-index:not(.route-home) .tgsl-logo,.tgsl-subpage .tgsl-logo{max-width:350px}
+.tgsl-index:not(.route-home) .tgsl-mark,.tgsl-subpage .tgsl-mark{font-size:clamp(48px,12vw,83px)}
+.tgsl-index:not(.route-home) .tgsl-town,.tgsl-subpage .tgsl-town{font-size:clamp(17px,4.35vw,26px)}
+.tgsl-index:not(.route-home) .tgsl-name,.tgsl-subpage .tgsl-name{font-size:clamp(9px,2.8vw,14px)}
+.tgsl-index:not(.route-home) .tgsl-ball-rule,.tgsl-subpage .tgsl-ball-rule{display:none}
+.tgsl-subpage .tgsl-header{background:linear-gradient(#031a12a8,#072717ae),url('assets/tgsl-course.webp') center 34%/cover no-repeat;border-bottom:1px solid #c6a65c66;padding:20px 10px}
+.tgsl-dashboard{max-width:760px;margin:auto;padding:0 clamp(12px,4.4vw,28px)}
+.tgsl-dashboard h1{font-family:Inter,system-ui,Arial,sans-serif;font-style:normal;font-size:clamp(18px,4.85vw,33px);font-weight:800;letter-spacing:-.035em;line-height:1.16;text-align:center;color:#fff;text-shadow:0 2px 5px #000;margin:0 0 clamp(12px,3vw,20px)}
+.tgsl-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.2vw,16px)}
+.tgsl-card{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:clamp(80px,20.4vw,139px);padding:8px 4px;text-align:center;text-decoration:none;color:#f8f6ef;font-weight:800;font-size:clamp(13px,3.65vw,23px);line-height:1.09;letter-spacing:-.025em;text-shadow:0 2px 3px #000;background:linear-gradient(135deg,#0a452cbf 0%,#002514f5 58%,#00190ff5 100%);border:1.5px solid #dfbd62;border-radius:clamp(9px,3vw,19px);box-shadow:inset 0 1px 1px #ecd38940,0 3px 9px #0005;transition:border-color .15s,background .15s,transform .15s}
+.tgsl-card:hover,.tgsl-card:focus-visible{border-color:#ffebac;background:linear-gradient(135deg,#155738,#062b19)}
+.tgsl-card:active{transform:scale(.98)}
+.tgsl-card .tgsl-icon{display:block;width:clamp(34px,10vw,64px);height:clamp(34px,10vw,64px);filter:drop-shadow(0 2px 1px #0009)}
+.tgsl-card .gold-icon{filter:drop-shadow(0 1px 1px #fff2) drop-shadow(0 3px 2px #000a)}
+.tgsl-live-badge{position:absolute;top:5px;right:8px;color:#fff;background:#c31920;font-size:clamp(10px,2.8vw,16px);padding:3px 7px;border-radius:4px;letter-spacing:.04em;box-shadow:0 1px 3px #0009}
+.tgsl-nav{position:fixed;z-index:1000;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:var(--tgsl-nav-height);padding:8px max(8px,calc((100vw - 750px)/2)) calc(10px + var(--tgsl-safe));border-top:2px solid #d9b95e;background:linear-gradient(180deg,#07321e,#031910 90%);box-shadow:0 -5px 20px #0005}
+.tgsl-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;-webkit-tap-highlight-color:transparent;text-decoration:none;color:#f5f5f2;font-size:clamp(10px,3.1vw,14px);font-weight:550;text-align:center;padding:4px 1px;line-height:1.1}
+.tgsl-nav a .tgsl-icon{width:27px;height:27px}
+.tgsl-nav a[aria-current="page"]{color:var(--tgsl-gold);font-weight:800}
+.tgsl-nav a:hover{color:#f6cf80}
+.route-home .tgsl-details,.route-home footer,.tgsl-index:not(.route-home) .tgsl-dashboard{display:none}
+.tgsl-index .tgsl-details>.booking,.tgsl-index .tgsl-details>.live-section,.tgsl-index .tgsl-more-panel,.tgsl-index .tgsl-info-panel,.tgsl-index #leagueResults>section{display:none}
+.route-info .tgsl-info-panel,.route-info .tgsl-details>.booking,.route-info .tgsl-details>.live-section,.route-more .tgsl-more-panel{display:block}
+.route-more .tgsl-details>.session-panel{display:none}
+.route-info #leagueResults,.route-more #leagueResults,.route-info #loadStatus,.route-more #loadStatus{display:none!important}
+.route-standings #leagueResults>.tgsl-standings-panel,.route-standings #leagueResults>.tgsl-season-panel,.route-par3 #leagueResults>.tgsl-par3-panel,.route-skins #leagueResults>.tgsl-skins-panel,.route-teams #leagueResults>.tgsl-teams-panel,.route-teams #leagueResults>.tgsl-season-panel,.route-archive #leagueResults>.tgsl-archive-panel,.route-archive #leagueResults>.tgsl-tournament-panel{display:block}
+.route-teams .tgsl-season-panel>.row,.route-teams .tgsl-season-panel>.season-note,.route-teams .tgsl-individual{display:none}
+.tgsl-more-links{display:grid;gap:10px}
+.tgsl-more-links a{text-align:center}
+@media(min-width:700px){.tgsl-scene{max-width:980px;margin:0 auto;border-radius:0 0 24px 24px}.tgsl-index.route-home .tgsl-scene{padding:24px 0 44px}.tgsl-card{gap:9px}.tgsl-more-links{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tgsl-card{transition:none}}
+/* Dedicated mobile app keeps its original screen controllers and safe-area behavior. */
+body.tgsl-mobile-app{background:#041910}
+.tgsl-mobile-app .app{max-width:760px;padding-bottom:0}
+.tgsl-mobile-app .tgsl-scene{padding-bottom:30px;min-height:0}
+.tgsl-mobile-app .tgsl-header{padding-top:clamp(14px,4vw,27px)}
+.tgsl-mobile-app .tgsl-card{min-height:clamp(85px,20.7vw,134px)}
+.tgsl-mobile-app .tgsl-card-grid{gap:clamp(8px,2.2vw,16px)}
+.tgsl-mobile-app .tgsl-dashboard{padding-bottom:4px}
+.tgsl-mobile-app .tgsl-nav{padding-left:max(8px,calc((100vw - 620px)/2));padding-right:max(8px,calc((100vw - 620px)/2))}

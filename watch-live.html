@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#092316">
-<title>Watch Live Golf | Taylorville SGL</title>
+<title>Watch Live Golf | Taylorville TGSL</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -189,18 +189,12 @@ footer {
   display: none !important;
 }
 </style>
+<link rel="stylesheet" href="tgsl-app.css?v=1">
 </head>
 
-<body>
+<body class="tgsl-app tgsl-subpage">
 
-<header>
-  <div class="brand">
-    TAYLORVILLE <span>SGL</span>
-  </div>
-  <div class="subtitle">
-    SIMULATOR GOLF LEAGUE
-  </div>
-</header>
+<header class="tgsl-header"><a class="tgsl-logo" href="app.html" aria-label="Taylorville Golf Simulator League home"><span class="tgsl-town">TAYLORVILLE</span><span class="tgsl-mark">TGSL</span><span class="tgsl-name">GOLF SIMULATOR LEAGUE</span><span class="tgsl-ball-rule"><span class="tgsl-ball"></span></span></a></header>
 
 <main>
 <section class="panel">
@@ -212,7 +206,7 @@ footer {
   <h1>Watch Live Golf</h1>
 
   <p>
-    Watch Taylorville Simulator Golf League
+    Watch Taylorville Golf Simulator League
     matches, tournaments, and practice
     sessions directly from our simulator.
   </p>
@@ -234,14 +228,15 @@ footer {
   <div id="liveDisplay" class="player" hidden>
     <iframe
       id="youtubePlayer"
-      title="Taylorville SGL Live Golf"
-      allow="autoplay; encrypted-media; picture-in-picture; web-share"
+      title="Taylorville TGSL Live Golf"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen"
       allowfullscreen>
     </iframe>
   </div>
 
   <p class="notice" id="liveNotice" hidden>
-    You're watching Taylorville SGL live.
+    You're watching Taylorville TGSL live.
     Enjoy the round!
   </p>
 
@@ -260,8 +255,8 @@ footer {
     Visit TGSL YouTube Channel
   </a>
 
-  <a class="btn secondary" href="index.html">
-    Return to League Standings
+  <a class="btn secondary" href="app.html">
+    Return to TGSL Home
   </a>
 
   <p class="notice" id="refreshNotice">
@@ -272,15 +267,15 @@ footer {
 </main>
 
 <footer>
-  © Taylorville SGL · Simulator Golf League
+  © Taylorville TGSL · Golf Simulator League
 </footer>
 
+<script src="tgsl-live-status.js?v=1"></script>
 <script>
 "use strict";
 
 const CHANNEL_ID = "UC-WJOLQudbw8xO7WclLjd2Q";
-const STATUS_FILE = "youtube-live.json";
-const CHECK_INTERVAL = 60000;
+const CHECK_INTERVAL = 30000;
 const MAX_STATUS_AGE = 60 * 60 * 1000;
 
 let currentVideoId = "";
@@ -354,6 +349,7 @@ function showLive(videoId) {
   offlineDisplay.hidden = true;
   liveDisplay.hidden = false;
   liveNotice.hidden = false;
+  liveNotice.textContent = "You're watching Taylorville Golf Simulator League live. Enjoy the round!";
 
   if (currentVideoId !== videoId) {
     player.src =
@@ -369,88 +365,37 @@ function showLive(videoId) {
     encodeURIComponent(videoId);
 }
 
-async function checkLiveStatus() {
-  try {
-    const response = await fetch(
-      STATUS_FILE + "?t=" + Date.now(),
-      {
-        cache: "no-store"
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        "Status request failed: " + response.status
-      );
-    }
-
-    const data = await response.json();
-
-    if (
-      typeof data.live !== "boolean" ||
-      typeof data.checkedAt !== "string"
-    ) {
-      throw new Error("Invalid stream status data");
-    }
-
-    const checkedAt = Date.parse(data.checkedAt);
-    const age = Date.now() - checkedAt;
-
-    if (
-      !Number.isFinite(checkedAt) ||
-      age < -300000 ||
-      age > MAX_STATUS_AGE
-    ) {
-      throw new Error("Stream status is outdated");
-    }
-
-    lastKnownStatus = data;
-
-    if (
-      data.live === true &&
-      typeof data.videoId === "string" &&
-      /^[a-zA-Z0-9_-]{11}$/.test(data.videoId)
-    ) {
-      showLive(data.videoId);
-    } else {
-      showOffline();
-    }
-
-    refreshNotice.textContent =
-      "Broadcast status updates automatically. " +
-      "Last checked: " +
-      new Date(checkedAt).toLocaleTimeString(
-        [], {
-          hour: "numeric",
-          minute: "2-digit"
-        }
-      );
-
-  } catch (error) {
-    console.error(
-      "Unable to check YouTube status:",
-      error
-    );
-
-    if (
-      lastKnownStatus &&
-      lastKnownStatus.live === true &&
-      currentVideoId
-    ) {
-      refreshNotice.textContent =
-        "Unable to refresh broadcast status. " +
-        "Showing the last known livestream.";
-    } else {
-      showOffline(
-        "Broadcast Status Unavailable",
-        "We couldn't confirm whether the simulator is live. You can check our YouTube channel using the button below.",
-        "STATUS UNAVAILABLE"
-      );
-
-      refreshNotice.textContent =
-        "Automatic status is temporarily unavailable.";
-    }
+function showChannelFallback(message) {
+  statusElement.classList.remove("live");
+  statusText.textContent = "LIVE STATUS UNCONFIRMED";
+  offlineDisplay.hidden = true;
+  liveDisplay.hidden = false;
+  liveNotice.hidden = false;
+  liveNotice.textContent = "If a broadcast is active, try the channel player below. You can also open YouTube directly.";
+  if (currentVideoId !== "channel-live") {
+    player.src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID + "&autoplay=0";
+    currentVideoId = "channel-live";
   }
+  watchYoutube.href = "https://www.youtube.com/channel/" + CHANNEL_ID + "/live";
+  refreshNotice.textContent = message;
+}
+
+async function checkLiveStatus() {
+  const data = await window.tgslFetchLiveStatus();
+  const checked = data ? Date.parse(data.checkedAt) : NaN;
+  const age = Date.now() - checked;
+  if (data && data.live && data.fresh && data.videoId) {
+    lastKnownStatus = data;
+    showLive(data.videoId);
+  } else if (data && !data.live && age <= 10 * 60 * 1000) {
+    lastKnownStatus = data;
+    showOffline();
+  } else {
+    showChannelFallback("The scheduled status check is delayed. Use Watch on YouTube if this preview cannot load.");
+    return;
+  }
+  refreshNotice.textContent = "Broadcast status updates automatically. Last checked: " +
+    new Date(checked).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
 }
 
 checkLiveStatus();
@@ -470,5 +415,6 @@ document.addEventListener(
 );
 </script>
 
+<nav class="tgsl-nav" aria-label="Main navigation"><a href="app.html" data-nav="home"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M2 10 12 1l10 9v2h-3v10h-5v-7h-4v7H5V12H2z"/></svg><span>Home</span></a><a href="app.html#standings" data-nav="standings"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M6 2h12v4h4v4c0 4-3 6-7 7l-2 2v2h5v2H6v-2h5v-2l-2-2c-4-1-7-3-7-7V6h4V2zm0 6H4v2c0 2 1 4 4 5-1-2-2-4-2-7zm12 0c0 3-1 5-2 7 3-1 4-3 4-5V8z"/></svg><span>Standings</span></a><a href="booking.html" data-nav="book"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M3 5h18v17H3zM3 10h18M7 2v6M17 2v6"/><path d="M6 12h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 17h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2z"/></svg><span>Book</span></a><a href="watch-live.html" data-nav="live" aria-current="page"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><rect x="1.5" y="3" width="21" height="18" rx="3.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="m9 7 8 5-8 5z"/></svg><span>Live</span></a><a href="app.html#more" data-nav="more"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="20" cy="12" r="2.4"/></svg><span>More</span></a></nav>
 </body>
 </html>

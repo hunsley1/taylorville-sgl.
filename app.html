@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03170e">
 
-<title>Taylorville Simulator Golf League</title>
+<title>Taylorville Golf Simulator League (TGSL)</title>
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Taylorville SGL">
-<meta name="application-name" content="Taylorville SGL">
+<meta name="apple-mobile-web-app-title" content="TGSL">
+<meta name="application-name" content="Taylorville TGSL">
 <meta name="mobile-web-app-capable" content="yes">
 
 <link id="tgslAppleIcon" rel="apple-touch-icon" href="tgsl_assets/tgsl-home-art.png">
@@ -590,9 +590,11 @@ button {
 }
 
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="tgsl-app.css?v=1">
 </head>
 
-<body>
+<body class="tgsl-app tgsl-mobile-app">
 
 <main class="app">
 
@@ -600,70 +602,7 @@ button {
 
 <section id="home" class="screen active" aria-label="Home">
 
-  <div class="art">
-
-    <img
-      src="tgsl_assets/tgsl-home-art.png"
-      alt="Taylorville SGL home screen">
-
-    <button
-      class="hit"
-      style="left:4%;top:35.8%;width:43%;height:13.7%"
-      onclick="show('standings')"
-      aria-label="Standings">
-    </button>
-
-    <button
-      class="hit"
-      style="left:50%;top:35.8%;width:44%;height:13.7%"
-      onclick="show('skins')"
-      aria-label="Gross Skins">
-    </button>
-
-    <button
-      class="hit"
-      style="left:4%;top:50.6%;width:43%;height:13.7%"
-      onclick="show('par3')"
-      aria-label="Par 3 Challenge">
-    </button>
-
-    <button
-      class="hit"
-      style="left:50%;top:50.6%;width:44%;height:13.7%"
-      onclick="show('teams')"
-      aria-label="Teams">
-    </button>
-
-    <a
-      class="hit"
-      style="left:4%;top:65.3%;width:43%;height:13.7%"
-      href="booking.html"
-      aria-label="Book Simulator">
-    </a>
-
-    <a
-      class="hit"
-      style="left:50%;top:65.3%;width:44%;height:13.7%"
-      href="watch-live.html"
-      aria-label="Live Stream">
-    </a>
-
-    <button
-      class="hit"
-      style="left:4%;top:80%;width:43%;height:13.7%"
-      onclick="show('archives')"
-      aria-label="Results and Archives">
-    </button>
-
-    <button
-      class="hit"
-      style="left:50%;top:80%;width:44%;height:13.7%"
-      onclick="show('info')"
-      aria-label="League Information">
-    </button>
-
-  </div>
-
+  <div class="tgsl-scene"><header class="tgsl-header"><a class="tgsl-logo" href="#home" aria-label="Taylorville Golf Simulator League home"><span class="tgsl-town">TAYLORVILLE</span><span class="tgsl-mark">TGSL</span><span class="tgsl-name">GOLF SIMULATOR LEAGUE</span><span class="tgsl-ball-rule"><span class="tgsl-ball"></span></span></a></header><div class="tgsl-dashboard"><h1 id="tgsl-welcome">Welcome to Taylorville TGSL</h1><div class="tgsl-card-grid"><a class="tgsl-card" href="#standings" onclick="show('standings');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path d="M6 2h12v4h4v4c0 4-3 6-7 7l-2 2v2h5v2H6v-2h5v-2l-2-2c-4-1-7-3-7-7V6h4V2zm0 6H4v2c0 2 1 4 4 5-1-2-2-4-2-7zm12 0c0 3-1 5-2 7 3-1 4-3 4-5V8z"/></svg><span>Standings</span></a><a class="tgsl-card" href="#skins" onclick="show('skins');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><ellipse cx="15" cy="4" rx="7" ry="3"/><path d="M8 7c4 3 10 3 14 0v3c-1 2-4 3-7 3v-1c0-3-4-5-7-5zm8 8c2 0 4-1 6-2v3c-1 2-3 3-6 3z"/><ellipse cx="8" cy="12" rx="7" ry="3"/><path d="M1 15c4 3 10 3 14 0v3c-2 4-12 4-14 0zm0 5c4 3 10 3 14 0v1c-2 4-12 4-14 0z"/></svg><span>Skins</span></a><a class="tgsl-card" href="#par3" onclick="show('par3');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path d="M9 1h2v22H9zM12 2l11 5-11 5z"/><ellipse cx="10" cy="22" rx="9" ry="2"/></svg><span>Par 3 Challenge</span></a><a class="tgsl-card" href="#teams" onclick="show('teams');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><circle cx="12" cy="6.3" r="4.2"/><circle cx="4.5" cy="9" r="3"/><circle cx="19.5" cy="9" r="3"/><path d="M5 14c-2 0-5 1-5 5v1h5c0-2 1-4 3-5zm14 0c2 0 5 1 5 5v1h-5c0-2-1-4-3-5zM6 21v-1a6 6 0 0 1 12 0v1z"/></svg><span>Teams</span></a><a class="tgsl-card" href="booking.html"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M3 5h18v17H3zM3 10h18M7 2v6M17 2v6"/><path d="M6 12h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 17h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2z"/></svg><span>Schedule /<br>Book Simulator</span></a><a class="tgsl-card" href="watch-live.html"><span id="tgslLiveBadge" class="tgsl-live-badge" hidden>LIVE</span><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><rect x="1.5" y="3" width="21" height="18" rx="3.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="m9 7 8 5-8 5z"/></svg><span>Live Stream</span></a><a class="tgsl-card" href="#archives" onclick="show('archives');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><rect x="2" y="15" width="5" height="8" rx=".8"/><rect x="9.5" y="8" width="5" height="15" rx=".8"/><rect x="17" y="1" width="5" height="22" rx=".8"/></svg><span>Results &amp; Archives</span></a><a class="tgsl-card" href="#info" onclick="show('info');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 4.2a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7zM9 10h5v8h2v2H9v-2h2v-6H9z"/></svg><span>League Info</span></a></div></div></div>
 </section>
 
 <!-- STANDINGS -->
@@ -847,7 +786,7 @@ button {
   <header class="page-head">
     <button class="back" onclick="show('home')">‹</button>
     <h1>Watch Live</h1>
-    <p>Taylorville Simulator Golf League</p>
+    <p>Taylorville Golf Simulator League</p>
   </header>
 
   <div class="body">
@@ -878,7 +817,7 @@ button {
   <header class="page-head">
     <button class="back" onclick="show('home')">‹</button>
     <h1>League Information</h1>
-    <p>Taylorville Simulator Golf League</p>
+    <p>Taylorville Golf Simulator League</p>
   </header>
 
   <div class="body">
@@ -966,48 +905,7 @@ button {
 
 <!-- BOTTOM NAVIGATION -->
 
-<nav class="nav" aria-label="Main navigation">
-
-  <div class="nav-inner">
-
-    <button
-      class="n1"
-      onclick="show('home')"
-      aria-label="Home">
-      Home
-    </button>
-
-    <button
-      class="n2"
-      onclick="show('standings')"
-      aria-label="Standings">
-      Standings
-    </button>
-
-    <a
-      class="n3"
-      href="booking.html"
-      aria-label="Book Simulator">
-      Book
-    </a>
-
-    <button
-      class="n4"
-      onclick="show('live')"
-      aria-label="Live Stream">
-      Live
-    </button>
-
-    <button
-      class="n5"
-      onclick="show('more')"
-      aria-label="More">
-      More
-    </button>
-
-  </div>
-
-</nav>
+<nav class="tgsl-nav" aria-label="Main navigation"><a href="#home" data-nav="home" onclick="show('home');return false" aria-current="page"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M2 10 12 1l10 9v2h-3v10h-5v-7h-4v7H5V12H2z"/></svg><span>Home</span></a><a href="#standings" data-nav="standings" onclick="show('standings');return false"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path d="M6 2h12v4h4v4c0 4-3 6-7 7l-2 2v2h5v2H6v-2h5v-2l-2-2c-4-1-7-3-7-7V6h4V2zm0 6H4v2c0 2 1 4 4 5-1-2-2-4-2-7zm12 0c0 3-1 5-2 7 3-1 4-3 4-5V8z"/></svg><span>Standings</span></a><a href="booking.html" data-nav="book"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M3 5h18v17H3zM3 10h18M7 2v6M17 2v6"/><path d="M6 12h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 17h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2z"/></svg><span>Book</span></a><a href="watch-live.html" data-nav="live"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><rect x="1.5" y="3" width="21" height="18" rx="3.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="m9 7 8 5-8 5z"/></svg><span>Live</span></a><a href="#more" data-nav="more" onclick="show('more');return false"><svg class="tgsl-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" ><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="20" cy="12" r="2.4"/></svg><span>More</span></a></nav>
 
 <!-- APP NAVIGATION -->
 
@@ -1031,6 +929,11 @@ function show(id) {
       );
     });
 
+  document.querySelectorAll("[data-nav]").forEach(link => {
+    const active = id === "home" || id === "standings" || id === "live" ? id : "more";
+    if (link.dataset.nav === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   history.replaceState(null, "", "#" + id);
   window.scrollTo(0, 0);
 }
@@ -1133,5 +1036,9 @@ if (initialScreen) {
 <script src="skins.js?v=20261124-7" defer></script>
 <script src="app-leaderboards.js?v=20261130-1" defer></script>
 
+<script src="tgsl-live-status.js?v=1"></script>
+<script>
+(function(){const badge=document.getElementById("tgslLiveBadge");async function refresh(){const status=await window.tgslFetchLiveStatus();badge.hidden=!(status && status.fresh && status.live && status.videoId);}refresh();setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});})();
+</script>
 </body>
 </html>
