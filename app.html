@@ -591,7 +591,7 @@ button {
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="tgsl-app.css?v=1">
+<link rel="stylesheet" href="tgsl-app.css?v=2">
 </head>
 
 <body class="tgsl-app tgsl-mobile-app">
@@ -602,7 +602,21 @@ button {
 
 <section id="home" class="screen active" aria-label="Home">
 
-  <div class="tgsl-scene"><header class="tgsl-header"><a class="tgsl-logo" href="#home" aria-label="Taylorville Golf Simulator League home"><span class="tgsl-town">TAYLORVILLE</span><span class="tgsl-mark">TGSL</span><span class="tgsl-name">GOLF SIMULATOR LEAGUE</span><span class="tgsl-ball-rule"><span class="tgsl-ball"></span></span></a></header><div class="tgsl-dashboard"><h1 id="tgsl-welcome">Welcome to Taylorville TGSL</h1><div class="tgsl-card-grid"><a class="tgsl-card" href="#standings" onclick="show('standings');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path d="M6 2h12v4h4v4c0 4-3 6-7 7l-2 2v2h5v2H6v-2h5v-2l-2-2c-4-1-7-3-7-7V6h4V2zm0 6H4v2c0 2 1 4 4 5-1-2-2-4-2-7zm12 0c0 3-1 5-2 7 3-1 4-3 4-5V8z"/></svg><span>Standings</span></a><a class="tgsl-card" href="#skins" onclick="show('skins');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><ellipse cx="15" cy="4" rx="7" ry="3"/><path d="M8 7c4 3 10 3 14 0v3c-1 2-4 3-7 3v-1c0-3-4-5-7-5zm8 8c2 0 4-1 6-2v3c-1 2-3 3-6 3z"/><ellipse cx="8" cy="12" rx="7" ry="3"/><path d="M1 15c4 3 10 3 14 0v3c-2 4-12 4-14 0zm0 5c4 3 10 3 14 0v1c-2 4-12 4-14 0z"/></svg><span>Skins</span></a><a class="tgsl-card" href="#par3" onclick="show('par3');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path d="M9 1h2v22H9zM12 2l11 5-11 5z"/><ellipse cx="10" cy="22" rx="9" ry="2"/></svg><span>Par 3 Challenge</span></a><a class="tgsl-card" href="#teams" onclick="show('teams');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><circle cx="12" cy="6.3" r="4.2"/><circle cx="4.5" cy="9" r="3"/><circle cx="19.5" cy="9" r="3"/><path d="M5 14c-2 0-5 1-5 5v1h5c0-2 1-4 3-5zm14 0c2 0 5 1 5 5v1h-5c0-2-1-4-3-5zM6 21v-1a6 6 0 0 1 12 0v1z"/></svg><span>Teams</span></a><a class="tgsl-card" href="booking.html"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" d="M3 5h18v17H3zM3 10h18M7 2v6M17 2v6"/><path d="M6 12h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2zM6 17h3v3H6zm5 0h3v3h-3zm5 0h2v3h-2z"/></svg><span>Schedule /<br>Book Simulator</span></a><a class="tgsl-card" href="watch-live.html"><span id="tgslLiveBadge" class="tgsl-live-badge" hidden>LIVE</span><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><rect x="1.5" y="3" width="21" height="18" rx="3.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="m9 7 8 5-8 5z"/></svg><span>Live Stream</span></a><a class="tgsl-card" href="#archives" onclick="show('archives');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><rect x="2" y="15" width="5" height="8" rx=".8"/><rect x="9.5" y="8" width="5" height="15" rx=".8"/><rect x="17" y="1" width="5" height="22" rx=".8"/></svg><span>Results &amp; Archives</span></a><a class="tgsl-card" href="#info" onclick="show('info');return false"><svg class="tgsl-icon gold-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" style="color:#eec565"><path fill-rule="evenodd" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 4.2a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7zM9 10h5v8h2v2H9v-2h2v-6H9z"/></svg><span>League Info</span></a></div></div></div>
+  <div class="art tgsl-restored-art">
+    <h1 class="tgsl-sr-only">Welcome to Taylorville TGSL</h1>
+    <img class="tgsl-original-body" src="tgsl_assets/tgsl-home-art.png" width="958" height="1434" alt="">
+    <img class="tgsl-restored-header" src="tgsl_assets/tgsl-header-art-v2.webp" width="1025" height="565" alt="Taylorville Golf Simulator League (TGSL)">
+    <span id="tgslLiveBadge" class="tgsl-sr-only" hidden>Live now</span>
+    <span class="tgsl-live-cover" aria-hidden="true"></span>
+    <a class="hit tgsl-art-hit" href="#standings" onclick="show('standings');return false" aria-label="Standings" style="left:4.18%;top:37.1%;width:44.67%;height:13.95%"></a>
+    <a class="hit tgsl-art-hit" href="#skins" onclick="show('skins');return false" aria-label="Skins" style="left:51.15%;top:37.1%;width:44.67%;height:13.95%"></a>
+    <a class="hit tgsl-art-hit" href="#par3" onclick="show('par3');return false" aria-label="Par 3 Challenge" style="left:4.18%;top:52.45%;width:44.67%;height:13.6%"></a>
+    <a class="hit tgsl-art-hit" href="#teams" onclick="show('teams');return false" aria-label="Teams" style="left:51.15%;top:52.45%;width:44.67%;height:13.6%"></a>
+    <a class="hit tgsl-art-hit" href="booking.html" aria-label="Schedule / Book Simulator" style="left:4.18%;top:67.29%;width:44.67%;height:13.12%"></a>
+    <a class="hit tgsl-art-hit" href="watch-live.html" aria-label="Live Stream" style="left:51.15%;top:67.29%;width:44.67%;height:13.12%" id="tgslLiveLink"></a>
+    <a class="hit tgsl-art-hit" href="#archives" onclick="show('archives');return false" aria-label="Results &amp; Archives" style="left:4.18%;top:81.73%;width:44.67%;height:11.5%"></a>
+    <a class="hit tgsl-art-hit" href="#info" onclick="show('info');return false" aria-label="League Info" style="left:51.15%;top:81.73%;width:44.67%;height:11.5%"></a>
+  </div>
 </section>
 
 <!-- STANDINGS -->
@@ -1038,7 +1052,7 @@ if (initialScreen) {
 
 <script src="tgsl-live-status.js?v=1"></script>
 <script>
-(function(){const badge=document.getElementById("tgslLiveBadge");async function refresh(){const status=await window.tgslFetchLiveStatus();badge.hidden=!(status && status.fresh && status.live && status.videoId);}refresh();setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});})();
+(function(){const badge=document.getElementById("tgslLiveBadge");async function refresh(){const status=await window.tgslFetchLiveStatus();const live=Boolean(status && status.fresh && status.live === true && status.videoId && Number.isFinite(status.checked) && Date.now()-status.checked <= 10*60*1000);badge.hidden=!live;document.getElementById("tgslLiveLink").setAttribute("aria-label",live?"Live Stream — LIVE NOW":"Live Stream");}refresh();setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});})();
 </script>
 </body>
 </html>

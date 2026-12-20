@@ -57,3 +57,21 @@ body.tgsl-mobile-app{background:#041910}
 .tgsl-mobile-app .tgsl-card-grid{gap:clamp(8px,2.2vw,16px)}
 .tgsl-mobile-app .tgsl-dashboard{padding-bottom:4px}
 .tgsl-mobile-app .tgsl-nav{padding-left:max(8px,calc((100vw - 620px)/2));padding-right:max(8px,calc((100vw - 620px)/2))}
+
+/* Restore the original illustrated home and navigation; actual tap targets remain accessible links. */
+.tgsl-mobile-app .app{max-width:620px}
+.tgsl-restored-art{position:relative;width:100%;line-height:0;isolation:isolate}
+.tgsl-restored-art .tgsl-original-body{width:100%;height:auto;display:block}
+.tgsl-restored-art .tgsl-restored-header{position:absolute;top:0;left:0;width:100%;height:auto;display:block;pointer-events:none;z-index:1}
+.tgsl-restored-art .tgsl-art-hit{z-index:3;display:block;border-radius:clamp(8px,2.5vw,18px);text-decoration:none;cursor:pointer}
+.tgsl-restored-art .tgsl-art-hit:hover{box-shadow:inset 0 0 0 2px #ffe89d88}
+.tgsl-restored-art .tgsl-art-hit:active{background:#ffffff14}
+.tgsl-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* The original artwork contains a LIVE graphic. Cover it by default; reveal it only on a verified status. */
+.tgsl-live-cover{position:absolute;display:block;z-index:2;left:80.55%;top:67.56%;width:11.7%;height:3.45%;border-radius:4px;background:linear-gradient(155deg,#002811,#00260f 58%,#00220e);pointer-events:none}
+.tgsl-restored-art:has(#tgslLiveBadge:not([hidden])) .tgsl-live-cover{display:none}
+/* Restore the exact bottom artwork on the home screen, while retaining active tab indicators elsewhere. */
+body.tgsl-mobile-app:has(#home.active){padding-bottom:calc(min(21.6075vw,134px) + var(--tgsl-safe) + 16px)}
+.tgsl-mobile-app:has(#home.active) .tgsl-nav{min-height:calc(min(21.6075vw,134px) + var(--tgsl-safe));height:calc(min(21.6075vw,134px) + var(--tgsl-safe));background:#001b0e url("tgsl_assets/tgsl-bottom-nav.png") center top/min(100%,620px) auto no-repeat;padding:0 max(0px,calc((100vw - 620px)/2)) var(--tgsl-safe);border-top:0;box-shadow:none}
+.tgsl-mobile-app:has(#home.active) .tgsl-nav a{color:transparent;gap:0;padding:0}
+.tgsl-mobile-app:has(#home.active) .tgsl-nav a>.tgsl-icon,.tgsl-mobile-app:has(#home.active) .tgsl-nav a>span{opacity:0}
