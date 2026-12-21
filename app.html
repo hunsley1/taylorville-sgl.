@@ -1050,9 +1050,9 @@ if (initialScreen) {
 <script src="skins.js?v=20261124-7" defer></script>
 <script src="app-leaderboards.js?v=20261130-1" defer></script>
 
-<script src="tgsl-live-status.js?v=1"></script>
+<script src="tgsl-live-status.js?v=2"></script>
 <script>
-(function(){const badge=document.getElementById("tgslLiveBadge");async function refresh(){const status=await window.tgslFetchLiveStatus();const live=Boolean(status && status.fresh && status.live === true && status.videoId && Number.isFinite(status.checked) && Date.now()-status.checked <= 10*60*1000);badge.hidden=!live;document.getElementById("tgslLiveLink").setAttribute("aria-label",live?"Live Stream — LIVE NOW":"Live Stream");}refresh();setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});})();
+(function(){const badge=document.getElementById("tgslLiveBadge");async function refresh(){const status=await window.tgslFetchLiveStatus();const live=Boolean(status && status.confirmed && status.fresh && status.live === true && status.videoId && Number.isFinite(status.checked) && Date.now()-status.checked <= 3*60*1000);badge.hidden=!live;document.getElementById("tgslLiveLink").setAttribute("aria-label",live?"Live Stream — LIVE NOW":"Live Stream");}refresh();setInterval(()=>{if(!document.hidden)refresh();},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});})();
 </script>
 </body>
 </html>

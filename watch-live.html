@@ -270,13 +270,13 @@ footer {
   © Taylorville TGSL · Golf Simulator League
 </footer>
 
-<script src="tgsl-live-status.js?v=1"></script>
+<script src="tgsl-live-status.js?v=2"></script>
 <script>
 "use strict";
 
 const CHANNEL_ID = "UC-WJOLQudbw8xO7WclLjd2Q";
-const CHECK_INTERVAL = 30000;
-const MAX_STATUS_AGE = 60 * 60 * 1000;
+const CHECK_INTERVAL = 20000;
+
 
 let currentVideoId = "";
 let lastKnownStatus = null;
@@ -366,17 +366,7 @@ function showLive(videoId) {
 }
 
 function showChannelFallback(message) {
-  statusElement.classList.remove("live");
-  statusText.textContent = "LIVE STATUS UNCONFIRMED";
-  offlineDisplay.hidden = true;
-  liveDisplay.hidden = false;
-  liveNotice.hidden = false;
-  liveNotice.textContent = "If a broadcast is active, try the channel player below. You can also open YouTube directly.";
-  if (currentVideoId !== "channel-live") {
-    player.src = "https://www.youtube.com/embed/live_stream?channel=" + CHANNEL_ID + "&autoplay=0";
-    currentVideoId = "channel-live";
-  }
-  watchYoutube.href = "https://www.youtube.com/channel/" + CHANNEL_ID + "/live";
+  showOffline("Live Status Unconfirmed","No live broadcast is currently confirmed. You can also check the TGSL YouTube channel.","STATUS UNCONFIRMED");
   refreshNotice.textContent = message;
 }
 
@@ -384,14 +374,14 @@ async function checkLiveStatus() {
   const data = await window.tgslFetchLiveStatus();
   const checked = data ? Date.parse(data.checkedAt) : NaN;
   const age = Date.now() - checked;
-  if (data && data.live && data.fresh && data.videoId) {
+  if (data && data.confirmed && data.live && data.fresh && data.videoId) {
     lastKnownStatus = data;
     showLive(data.videoId);
-  } else if (data && !data.live && age <= 10 * 60 * 1000) {
+  } else if (data && data.confirmed && !data.live && data.fresh) {
     lastKnownStatus = data;
     showOffline();
   } else {
-    showChannelFallback("The scheduled status check is delayed. Use Watch on YouTube if this preview cannot load.");
+    showChannelFallback("Waiting for a fresh, confirmed broadcast status. The live player is hidden until a stream is verified.");
     return;
   }
   refreshNotice.textContent = "Broadcast status updates automatically. Last checked: " +
@@ -401,7 +391,7 @@ async function checkLiveStatus() {
 checkLiveStatus();
 
 setInterval(
-  checkLiveStatus,
+  () => { if (!document.hidden) checkLiveStatus(); },
   CHECK_INTERVAL
 );
 
