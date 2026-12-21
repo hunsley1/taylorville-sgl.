@@ -23,8 +23,9 @@
  async function load(url,direct){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4000);
   try{
-   const headers=direct?{apikey:key,Accept:'application/json'}:{Accept:'application/json'};
-   const res=await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store',signal:abort.signal,headers});
+   const headers=direct?{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'}:{Accept:'application/json'};
+   const target=direct?url:url+(url.includes('?')?'&':'?')+'t='+Date.now();
+   const res=await fetch(target,{cache:'no-store',signal:abort.signal,headers});
    if(!res.ok)return null;
    const data=await res.json();
    return normalize(direct?data[0]:data,direct);
