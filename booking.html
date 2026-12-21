@@ -91,7 +91,7 @@ footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
 <p id="status" class="status" role="status">Loading schedule…</p>
 <section id="detail" class="detail" aria-label="Selected day bookings"><div class="detailhead"><div><h2 id="dayTitle"></h2><p id="dayCount" class="muted"></p></div></div><p id="dayCourse" class="course-label" hidden></p><div id="dayBookings"></div><div id="availability" class="available"></div><button id="newDay" type="button" class="btn full">＋ New booking</button></section>
 <p id="courseNote" class="muted small" hidden></p>
-<p id="featureNote" class="muted small" hidden></p><div id="manageEvents" hidden style="margin-top:14px"><button id="manageTitles" class="btn secondary" type="button">Manage calendar titles</button><p class="muted small">Organizer access required to create, edit or remove titles.</p></div>
+<p id="featureNote" class="muted small" hidden></p><div id="manageEvents" hidden style="margin-top:14px"><button id="manageTitles" class="btn secondary" type="button">Manage calendar titles</button><p class="muted small">Calendar titles can be created, edited or removed by anyone.</p></div>
 </section>
 <footer>All times Central Time · Reservations may cross midnight.</footer>
 </main>
@@ -121,11 +121,10 @@ footer{color:#b5c3ad;font-size:12px;text-align:center;padding:22px 4px 0}
 </form></dialog>
 <dialog id="titlesDialog" aria-labelledby="titleDialogHeading">
 <div class="dialog-title"><h2 id="titleDialogHeading">Calendar titles</h2><button class="close" type="button" aria-label="Close" data-close="titlesDialog">×</button></div>
-<p class="muted">Create a title that spans one or more days, without reserving the simulator. Only the organizer can make changes.</p>
+<p class="muted">Create a title that spans one or more days, without reserving the simulator.</p>
 <div id="titleList"></div><form id="titleForm">
 <label for="eventTitle">Event title</label><input id="eventTitle" maxlength="80" placeholder="e.g. Deere Run" required>
 <div class="fields"><div><label for="eventStart">First day</label><input id="eventStart" type="date" required></div><div><label for="eventEnd">Last day (inclusive)</label><input id="eventEnd" type="date" required></div></div>
-<label for="eventPassword">Organizer admin password</label><input id="eventPassword" type="password" required autocomplete="off">
 <p id="titleMessage" class="dialog-status" role="status"></p><button id="saveTitle" class="btn full" type="submit">Create title</button><button id="resetTitle" class="btn secondary full" type="button" hidden>Start a new title</button><button id="deleteTitle" class="btn secondary full" type="button" hidden>Remove selected title</button>
 </form></dialog>
 <script>
@@ -554,7 +553,7 @@ function render(){
  if(view==='calendar')renderCalendar();else renderList();
  renderDetail();
  $('courseNote').hidden=!courseError&&!titleError&&!courses.length;
- $('courseNote').textContent=[courseError,titleError,courses.length?'Automatic course titles use weekly closing dates; organizer titles take precedence on overlapping dates.':''].filter(Boolean).join(' ');
+ $('courseNote').textContent=[courseError,titleError,courses.length?'Automatic course titles use weekly closing dates; custom titles take precedence on overlapping dates.':''].filter(Boolean).join(' ');
 }
 async function refresh(){
  const seq=++refreshSeq,range=rangeForMonth(),wasLoaded=loaded&&loadedRange?.first===range.first&&loadedRange?.end===range.end;
@@ -720,14 +719,14 @@ $('actionForm').onsubmit=async e=>{
  finally{button.disabled=false}
 };
 function titleDefaults(){
- editingTitle=null;$('eventTitle').value='';$('eventPassword').value='';
+ editingTitle=null;$('eventTitle').value='';
  const monday=addDays(selected,-((weekday(selected)+6)%7));
  $('eventStart').value=monday;$('eventEnd').value=addDays(monday,6);$('eventEnd').min=monday;
  $('saveTitle').textContent='Create title';$('resetTitle').hidden=true;$('deleteTitle').hidden=true;
  $('titleMessage').textContent='';$('titleMessage').className='dialog-status';
 }
 function editTitle(t){
- editingTitle=t;$('eventTitle').value=t.title;$('eventStart').value=t.start_date;$('eventEnd').min=t.start_date;$('eventEnd').value=t.end_date;$('eventPassword').value='';
+ editingTitle=t;$('eventTitle').value=t.title;$('eventStart').value=t.start_date;$('eventEnd').min=t.start_date;$('eventEnd').value=t.end_date;
  $('saveTitle').textContent='Save changes';$('resetTitle').hidden=false;$('deleteTitle').hidden=false;$('titleMessage').textContent='';
 }
 function renderTitleList(){
@@ -744,13 +743,11 @@ $('manageTitles').onclick=()=>{titleDefaults();renderTitleList();$('titlesDialog
 $('resetTitle').onclick=titleDefaults;
 $('eventStart').onchange=()=>{$('eventEnd').min=$('eventStart').value;if($('eventEnd').value<$('eventStart').value)$('eventEnd').value=$('eventStart').value};
 async function saveTitle(remove=false){
- const password=$('eventPassword').value;
- if(!password){$('titleMessage').className='dialog-status error';$('titleMessage').textContent='Enter the organizer admin password.';return}
  if(remove&&(!editingTitle||!confirm('Remove the calendar title "'+editingTitle.title+'"? Tee-time bookings will not be affected.')))return;
  const save=$('saveTitle'),del=$('deleteTitle');save.disabled=del.disabled=true;
  $('titleMessage').className='dialog-status';$('titleMessage').textContent=remove?'Removing title…':'Saving title…';
  try{
-  const result=await api('rpc/'+(remove?'delete_simulator_calendar_event':'save_simulator_calendar_event'),{method:'POST',body:JSON.stringify(remove?{p_event_id:editingTitle.id,p_admin_password:password}:{p_event_id:editingTitle?.id??null,p_title:$('eventTitle').value.trim(),p_start_date:$('eventStart').value,p_end_date:$('eventEnd').value,p_admin_password:password})});
+  const result=await api('rpc/'+(remove?'delete_simulator_calendar_event':'save_simulator_calendar_event'),{method:'POST',body:JSON.stringify(remove?{p_event_id:editingTitle.id,p_admin_password:null}:{p_event_id:editingTitle?.id??null,p_title:$('eventTitle').value.trim(),p_start_date:$('eventStart').value,p_end_date:$('eventEnd').value,p_admin_password:null})});
   if(!result)throw Error('Title change not confirmed.');
   if(!remove){selected=$('eventStart').value;month=monthFirst(selected)}
   await refresh();titleDefaults();renderTitleList();
@@ -763,7 +760,6 @@ $('deleteTitle').onclick=()=>saveTitle(true);
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('bookingDialog').addEventListener('close',()=>{$('code').value='';++formSeq});
 $('actionDialog').addEventListener('close',()=>{$('actionCredential').value=''});
-$('titlesDialog').addEventListener('close',()=>{$('eventPassword').value=''});
 $('newTop').onclick=()=>openBooking(selected);$('newDay').onclick=()=>openBooking(selected);
 $('calendarView').onclick=()=>{view='calendar';render()};
 $('listView').onclick=()=>{view='list';render()};
