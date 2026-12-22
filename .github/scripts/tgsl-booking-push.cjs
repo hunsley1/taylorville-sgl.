@@ -44,7 +44,7 @@ async function main() {
         await webpush.sendNotification(job.subscription,JSON.stringify(payload(job)),{TTL:300,urgency:'high',timeout:10000});
         result = 'sent'; delivered++;
       } catch(e) {
-        if ([404,410,400,413].includes(e.statusCode)) result='expired';
+        if ([404,410].includes(e.statusCode)) result='expired';
         // Never log endpoints, tokens, subscriptions or VAPID keys.
         console.log('Push delivery result:',e.statusCode || 'network error');
       }
