@@ -1,0 +1,26 @@
+name: TGSL Booking Push Notifications
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: tgsl-booking-push
+  cancel-in-progress: false
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Web Push sender
+        run: npm install --no-save --ignore-scripts web-push@3.6.7
+      - name: Deliver queued alerts
+        env:
+          SUPABASE_URL: https://xgjziyopzeeneccfaszb.supabase.co
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node .github/scripts/tgsl-booking-push.cjs
