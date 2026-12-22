@@ -21,6 +21,9 @@ create table if not exists tgsl_private.push_queue (
   created_at timestamptz not null default now(), next_attempt timestamptz not null default now(),
   attempts integer not null default 0
 );
+alter table tgsl_private.push_keys enable row level security;
+alter table tgsl_private.push_devices enable row level security;
+alter table tgsl_private.push_queue enable row level security;
 create index if not exists push_queue_due on tgsl_private.push_queue(next_attempt);
 revoke all on tgsl_private.push_keys,tgsl_private.push_devices,tgsl_private.push_queue from public,anon,authenticated;
 
