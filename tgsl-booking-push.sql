@@ -86,17 +86,19 @@ end;
 $$;
 create or replace function public.tgsl_push_claim()
 returns jsonb language plpgsql security definer set search_path=pg_catalog,pg_temp as $$
+declare claimed jsonb;
 begin
   delete from tgsl_private.push_queue where created_at<now()-interval '20 minutes' or attempts>=4 or (end_time is not null and end_time<=now());
-  return (with picked as (
+  with picked as (
     select q.id from tgsl_private.push_queue q where q.next_attempt<=now() order by q.id limit 20 for update skip locked
   ), leased as (
-    update tgsl_private.push_queue q set attempts=attempts+1,next_attempt=now()+interval '3 minutes'
+    update tgsl_private.push_queue q set attempts=q.attempts+1,next_attempt=now()+interval '3 minutes'
     from picked where q.id=picked.id returning q.*
   ) select coalesce(jsonb_agg(jsonb_build_object('id',l.id,'kind',l.kind,'booking_id',l.booking_id,
     'start_time',l.start_time,'end_time',l.end_time,'subscription',d.subscription)),'[]'::jsonb)
-    from leased l join tgsl_private.push_devices d on d.token=l.token
-    where l.kind='test' or (l.kind='booked' and d.booked) or (l.kind='canceled' and d.canceled));
+    into claimed from leased l join tgsl_private.push_devices d on d.token=l.token
+    where l.kind='test' or (l.kind='booked' and d.booked) or (l.kind='canceled' and d.canceled);
+  return claimed;
 end;
 $$;
 create or replace function public.tgsl_push_finish(p_job bigint,p_result text)
